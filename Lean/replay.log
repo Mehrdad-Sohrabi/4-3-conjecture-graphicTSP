@@ -1,0 +1,8 @@
+Found 15271 declarations, including 11731 theorems and no new axioms.
+Replaying project declarations over the Mathlib imports of Gap.
+Verified presence of all 11731 theorems in the replayed environment.
+Kernel replay passed for Gap.graphic_tsp_integrality_ratio
+Kernel replay passed for Gap.graphic_tsp_floor
+Kernel replay passed for Gap.all_orders_ratio
+Kernel replay passed for Gap.cover_rounding
+REPLAY SUCCESS

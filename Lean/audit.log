@@ -1,0 +1,873 @@
+Gap.graphic_tsp_integrality_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3
+Gap.graphic_tsp_floor {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 4 ≤ Fintype.card V)
+  (hg : G.Connected) : tsp G ≤ ↑⌊4 * (LP G - 1) / 3⌋
+Gap.graphic_tsp_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ}
+  (hn : 4 ≤ Fintype.card V) (hx : Feasible G x) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (cost x - 1)
+Gap.graphic_tsp_upper : IsBound (4 / 3)
+Gap.graphic_tsp_strict {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 2 ≤ Fintype.card V)
+  (hg : G.Connected) : tsp G / LP G < 4 / 3
+Gap.all_orders_ratio : sSup (connectedRatiosFrom 2) = 4 / 3 ∧ 4 / 3 ∉ connectedRatiosFrom 2
+Gap.ratio_from {m : ℕ} (hm : 2 ≤ m) : sSup (connectedRatiosFrom m) = 4 / 3 ∧ 4 / 3 ∉ connectedRatiosFrom m
+Gap.cover_rounding : CoverRounding
+Gap.augmented_layout : AugmentedLayout
+Gap.two_cubic_price : TwoCubicPrice
+Gap.protected_price : ProtectedPrice
+Gap.Theta.optima (n : ℕ) : LP (Theta.graph n) = 3 * (↑n + 2) ∧ tsp (Theta.graph n) = 4 * (↑n + 2) - 2
+Gap.Theta.approach (m : ℕ) {r : ℝ} (hr : r < 4 / 3) :
+  ∃ n,
+    m ≤ Fintype.card (Theta.V n) ∧
+      r < tsp (Theta.graph n) / LP (Theta.graph n) ∧ tsp (Theta.graph n) / LP (Theta.graph n) < 4 / 3
+Gap.Ear.Wiring.triple_price {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {l m n : X.Wire} (h : X.ForestActive)
+  (hl : X.LinkedExits k) (hr : C.RingMember k) (hd : X.Down k) (hout : X.outs k = {l, m, n}) (hi : X.a l = ↑p)
+  (hj : X.a m = ↑p) (ht : X.a n = ↑q) (hij : l ≠ m) (hne : p ≠ q)
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 2) : X.MixRate k ∅ (Ear.Wiring.base k + 2 * ↑(C.allowance k))
+Gap.Cover.sprouted {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) :
+  ∃ X,
+    X.outs r = ∅ ∧
+      X.ForestActive ∧
+        (∀ (k : C.Piece), X.LinkedExits k) ∧
+          ∃ S ⊆ {r}ᶜ,
+            X.Paid S ∧
+              ∀ k ∉ S,
+                k ≠ r →
+                  X.GoodAt k ∧ (¬Contraction.Plain k → (X.outs k).card = 2 → X.Through k ∨ X.Separate k) ∨
+                    X.ProtectedTriple k
+Gap.Ear.Wiring.cubic_fare {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {i j : X.Wire} (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hd : X.Down k) (hout : X.outs k = {i, j}) (hi : X.a i = ↑p)
+  (hj : X.a j = ↑q) (hne : p ≠ q) (hp : (Slots.neigh (Contraction.inside k) p).card = 3)
+  (hq : (Slots.neigh (Contraction.inside k) q).card = 3) (hl : X.Away k (C.owner (X.b i)) (C.owner (X.b j))) :
+  X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.triple_quoted {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {i j t : ↥X.labels} (hd : X.Down k)
+  (hout : X.outs k = {Sum.inr i, Sum.inr j, Sum.inr t}) (hi : X.a (Sum.inr i) = ↑p) (hj : X.a (Sum.inr j) = ↑p)
+  (ht : X.a (Sum.inr t) = ↑q) (hij : i ≠ j) (hne : p ≠ q) (dp : (Slots.neigh (Contraction.inside k) p).card = 2)
+  (hs : Circle.Stem.Safe X.firstEnd X.lastEnd k (Source.picked {i, j}))
+  (h :
+    have K := Source.collected (X.face k) p {i, j} hs;
+    Source.Mobile K.a K.b K.z (Source.Assessed K.a K.b (Source.Quote (Contraction.inside k) K p q (some t) none))) :
+  X.ReadyFare k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.triple_paid {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {i j t : ↥X.labels} (hd : X.Down k)
+  (hout : X.outs k = {Sum.inr i, Sum.inr j, Sum.inr t}) (hij : i ≠ j) (hit : i ≠ t) (hjt : j ≠ t) (hne : p ≠ q)
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 2)
+  (hs : Circle.Stem.Safe X.firstEnd X.lastEnd k (Source.picked {i, j})) (hp : ∀ e ∈ {i, j}, Source.Exit (X.face k) p e)
+  (hl : (Source.collected (X.face k) p {i, j} hs).Linked p q) : X.ReadyFare k ∅ (Ear.Wiring.base k + 2)
+Gap.Ear.Wiring.quiet_triple {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {i j t : X.Wire} (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hd : X.Down k) (hl : X.LinkedExits k)
+  (hout : X.outs k = {i, j, t}) (hi : X.a i = ↑p) (hj : X.a j = ↑p) (ht : X.a t = ↑q) (hij : i ≠ j) (hne : p ≠ q)
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 2)
+  (hq : ∀ (v : ↥(Contraction.fiber k)), Source.Inner p q v → ¬X.Active k ↑v) : X.ReadyFare k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.triple_disjoint {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {Z T : Finset V} {p q : ↥(Contraction.fiber k)} {i j t : X.Wire}
+  (hr : C.RingMember k) (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hd : X.Down k)
+  (hout : X.outs k = {i, j, t}) (hi : X.a i = ↑p) (hj : X.a j = ↑p) (ht : X.a t = ↑q) (hne : p ≠ q)
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 2) (hquietZ : ∀ v ∈ Z, ¬X.Active k v)
+  (hquietT : ∀ v ∈ T, ¬X.Active k v) (hz : Accounts.Narrow X.a X.b (Contraction.fiber k) Z)
+  (hT : Accounts.Narrow X.a X.b (Contraction.fiber k) T) (hdis : Disjoint Z T) (hpz : ↑p ∉ Z) (hpt : ↑p ∉ T)
+  (hqz : ↑q ∉ Z) (hqt : ↑q ∉ T) : X.pay k (Ear.Wiring.base k)
+Gap.Ear.Wiring.thin_estimate {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {Y D : Type} [Fintype Y] [DecidableEq Y]
+  [Fintype D] {L : Source.Exterior Y (↥(Contraction.fiber k)) D} {d e : D} (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hne : p ≠ q)
+  (dq : (Slots.neigh (Contraction.inside k) q).card = 2) (hl : L.Linked p q) (hp : Source.Exit L p e)
+  (hq : Source.Exit L q d) (he : ∀ (v : ↥(Contraction.fiber k)), Source.Inner p q v → (L.Effective v ↔ X.Active k ↑v))
+  (hoff : ∃ v, Source.Inner p q v ∧ L.Effective v) (hsite : ∀ e ∈ X.outs k, X.a e = ↑p ∨ X.a e = ↑q) :
+  Source.Estimate (Contraction.inside k) L p q d e
+Gap.Ear.Wiring.protected_quote {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {Y D : Type} [DecidableEq Y] [Fintype D]
+  {L : Source.Exterior Y (↥(Contraction.fiber k)) D} {d e : D} [Fintype Y] (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hne : p ≠ q)
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 2) (dq : (Slots.neigh (Contraction.inside k) q).card = 3)
+  (hl : L.Linked p q) (hp : Source.Exit L p e) (hq : Source.Exit L q d)
+  (he : ∀ (v : ↥(Contraction.fiber k)), Source.Inner p q v → (L.Effective v ↔ X.Active k ↑v)) :
+  X.LocalPair k p q ∨ Source.Estimate (Contraction.inside k) L p q d e
+Gap.Source.Estimate.dual_patch {X V D : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X] [Fintype D]
+  {G : SimpleGraph V} {p q : V} {L : Source.Exterior X V D} {d e : D} {Z F : Finset V}
+  (h : Source.Quiet G L.Effective Z)
+  (pair : ∀ (i : V), (Slots.neigh G i).card = 3 → ∃ j ∈ F, ∃ k ∈ F, j ≠ k ∧ G.Adj i j ∧ G.Adj i k) (hd : Subcubic G)
+  (hp : p ∉ Z) (hq : q ∉ Z) (hne : p ≠ q) (hi : Source.Interior G p q) (hl : L.Linked p q) (_ha : Source.Exit L q d)
+  (_he : Source.Exit L p e) : Source.Estimate G L p q d e
+Gap.Source.Dual.patched {X V D E : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X] [Fintype E] [Fintype D]
+  {G H : SimpleGraph V} {p c a : V} {A B : E → V} {f : V → ℕ} {L : Source.Exterior X V D} {Z : Finset V} {j k : E}
+  {x y : ↥Z} (h : Source.Dual H c p a A B f) (hle : H ≤ G) (C : D ⊕ E → Bool)
+  (hg : Source.Good (L.tail A) (L.head B) (Source.Dual.blocked A Z) (Source.marked A) C) (hj : A j ∈ Z) (hj' : B j ∉ Z)
+  (hlow : ∀ i ∈ Z, f (A j) ≤ f i) (hcut : Source.Patch.crossing A B Z = {j, k}) (hne : j ≠ k)
+  (hx : Source.Patch.tip A B Z j ↑x) (hy : Source.Patch.tip A B Z k ↑y) (hxy : x ≠ y)
+  (he : ∀ i ∈ Z, Even (L.load (C ∘ Sum.inl) i)) {m n : ↥Z → ↥Z → ℕ} (hm : Tour (Blocks.part G Z) m)
+  (hn : OpenTour (Blocks.part G Z) x y n) :
+  Source.BothOutcome G L p a (C ∘ Sum.inl)
+    (Blocks.extend (Missing.state m n (C (Sum.inr j))) +
+      Labelled.matrix A B (Source.Patch.strip A B Z (Labelled.copies (Source.Dual.feeBit A Z j) (C ∘ Sum.inr))))
+Gap.Source.Dual.spend {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {G : SimpleGraph V}
+  {p c a : V} {A B : E → V} {f : V → ℕ} {Z : Finset V} {j k : E} (h : Source.Dual G c p a A B f) (_hc : c ∈ Z)
+  (hp : p ∉ Z) (ha : a ∉ Z) (hj : A j ∈ Z) (hj' : B j ∉ Z) (hne : j ≠ k) (hcut : Source.Patch.crossing A B Z = {j, k}) :
+  ∑ e, Source.Patch.fees A B Z (fun e => if A e ∈ Z then decide (e = j) else Source.sole A e) e ≤
+    4 * (↑(Fintype.card V) - ↑Z.card) - 2
+Gap.Source.Mobile.group_pair {X D : Type} [Fintype X] [DecidableEq X] [Fintype D] [DecidableEq D] {a b : D → X} {x : X}
+  {T : Finset D} {Q : Source.Demand (Option D)} (ha : ∀ (e : D), a e ≠ b e) (ht : T ⊆ Labelled.inc a b x)
+  (h₂ : T.card = 2) (hs : Circle.Stem.Safe a b x (Source.picked T))
+  (hm :
+    Source.Mobile (Circle.Stem.start x (Source.picked T) a) (Circle.Stem.stop x (Source.picked T) b) (some x)
+      (Source.Assessed (Circle.Stem.start x (Source.picked T) a) (Circle.Stem.stop x (Source.picked T) b) Q)) :
+  Source.Mobile a b x (Source.Assessed a b (Source.Grouped a b x T Q))
+Gap.Source.collected_iff {X D V : Type} [Fintype X] [DecidableEq X] [DecidableEq D] {L : Source.Exterior X V D}
+  {p c : V} {T : Finset D} (hne : c ≠ p) (hp : ∀ d ∈ T, L.site d = p)
+  (hs : Circle.Stem.Safe L.a L.b L.z (Source.picked T)) : (Source.collected L p T hs).Effective c ↔ L.Effective c
+Gap.ratio_of_prices (ha : AugmentedLayout) (hc : TwoCubicPrice) (ht : ProtectedPrice) :
+  (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3
+Gap.rounding_of_prices (ha : AugmentedLayout) (hc : TwoCubicPrice) (ht : ProtectedPrice) : CoverRounding
+Gap.Ear.Wiring.local_to_global {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {r : C.Piece} (hg : TwoConnected G) (h₀ : X.outs r = ∅) (ha : X.ForestActive)
+  (hl : ∀ (k : C.Piece), X.LinkedExits k) {S : Finset C.Piece} (hs : S ⊆ {r}ᶜ) (hp : X.Paid S)
+  (ht : ∀ k ∉ S, k ≠ r → X.Admissible k) (hc : ∀ (k : C.Piece), X.CubicRule k)
+  (htr : ∀ (k : C.Piece), X.ProtectedTriple k → X.MixRate k ∅ (Ear.Wiring.base k + 2 * ↑(C.allowance k))) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+Gap.Ear.Wiring.quiet_cubic {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Contraction.fiber k)} {i j : X.Wire} (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hd : X.Down k) (hout : X.outs k = {i, j}) (hi : X.a i = ↑p)
+  (hj : X.a j = ↑q) (hne : p ≠ q) (hl : X.Away k (C.owner (X.b i)) (C.owner (X.b j)))
+  (dp : (Slots.neigh (Contraction.inside k) p).card = 3) (dq : (Slots.neigh (Contraction.inside k) q).card = 3)
+  (hq : ∀ (v : ↥(Contraction.fiber k)), Source.Inner p q v → ¬X.Active k ↑v) : X.pay k (Ear.Wiring.base k)
+Gap.Ear.Wiring.quiet_pair {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k)
+  (hd : X.Down k) (ho : (X.outs k).card = 2) (hs : X.Separate k) (hl : X.LinkedExits k)
+  (hq : ∀ v ∈ Contraction.fiber k, (∀ e ∈ X.outs k, X.a e ≠ v) → ¬X.Active k v) : X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.quiet_disjoint {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {Z T : Finset V} {p q : ↥(Contraction.fiber k)} {i j : X.Wire}
+  (hr : C.RingMember k) (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hd : X.Down k) (hout : X.outs k = {i, j})
+  (hi : X.a i = ↑p) (hj : X.a j = ↑q) (hne : p ≠ q)
+  (hq : ∀ (v : ↥(Contraction.fiber k)), Source.Inner p q v → ¬X.Active k ↑v)
+  (hz : Accounts.Narrow X.a X.b (Contraction.fiber k) Z) (ht : Accounts.Narrow X.a X.b (Contraction.fiber k) T)
+  (hdis : Disjoint Z T) (hpz : ↑p ∉ Z) (hpt : ↑p ∉ T) (hqz : ↑q ∉ Z) (hqt : ↑q ∉ T) : X.pay k (Ear.Wiring.base k)
+Gap.Cover.trunk_layout {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) :
+  ∃ X,
+    X.outs r = ∅ ∧
+      X.ForestActive ∧
+        (∀ (k : C.Piece), X.LinkedExits k) ∧
+          ∃ S ⊆ {r}ᶜ,
+            X.Paid S ∧
+              ∀ k ∉ S,
+                k ≠ r →
+                  X.GoodAt k ∧
+                    (¬Contraction.Plain k → ∀ (v : V), X.Together k v → X.Through k ∨ Ear.Wiring.Obstructed C r k v)
+Gap.Ear.Wiring.full_rate {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {k : C.Piece} (h : X.GoodAt k) (hg : TwoConnected G) (ha : X.ForestActive)
+  (hl : X.LinkedExits k) (hpair : ¬Contraction.Plain k → (X.outs k).card = 2 → X.Through k ∨ X.Separate k)
+  (hzero :
+    C.RingMember k →
+      ¬C.Exceptional k → C.allowance k = 0 → X.EffectiveCorners k → X.CubicPair k → X.MixRate k ∅ (Ear.Wiring.base k)) :
+  X.MixRate k ∅ (Ear.Wiring.base k + 2 * ↑(C.allowance k))
+Gap.Ear.Wiring.one_ring {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {k : C.Piece} (h : X.ForestActive) (hr : C.RingMember k) (hn : ¬C.Exceptional k)
+  (hl : X.LinkedExits k) (hd : X.Down k) (hs : X.Separate k) (ho : (X.outs k).card = 2) (hc : C.allowance k ≤ 1) :
+  X.Accountable k ∅ (Ear.Wiring.base k + 2)
+Gap.Ear.Wiring.refund {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) (k : C.Piece) {t : V} (ht : t ∈ Contraction.fiber k) (hd : X.Down k)
+  (hl : 1 ≤ (X.outs k).card) (hu : (X.outs k).card ≤ 2) (h : (X.reset k).Accountable k {t} (Ear.Wiring.base k - 4)) :
+  X.Accountable k ∅ (Ear.Wiring.base k + 2)
+Gap.Ear.Wiring.exceptional_price {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {k : C.Piece} (h : C.Exceptional k) (hd : X.Down k) (hl : 1 ≤ (X.outs k).card)
+  (hu : (X.outs k).card ≤ 2) : X.pay k (Ear.Wiring.base k + 2 * ↑(C.allowance k))
+Gap.Ear.Wiring.mix_root {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {r : C.Piece} (h : X.ForestActive) (h₀ : X.outs r = ∅) (v : V)
+  (hv : v ∈ Contraction.fiber r) : X.MixRate r {v} (Ear.Wiring.base r + 2 * ↑(C.allowance r) - 4)
+Gap.Ear.Wiring.together_offsite {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {t : V} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k)
+  (ht : t ∈ Contraction.fiber k)
+  (ha : ∀ i ∈ Contraction.fiber k, i ≠ t → C.Corner i → (X.insideAt k i).card = 2 → X.Active k i) (hp : X.Together k t)
+  (hu : X.Through k) : X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.sole_offsite {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {t : V} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k)
+  (ht : t ∈ Contraction.fiber k)
+  (ha : ∀ i ∈ Contraction.fiber k, i ≠ t → C.Corner i → (X.insideAt k i).card = 2 → X.Active k i)
+  (h₀ : ∀ e ∈ X.outs k, X.a e = t) (hu : (X.outs k).card = 1) : X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.assemble_mix {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) (v : V) (root : C.Piece → Finset V) (cost : C.Piece → ℝ)
+  (hr : ∀ (k : C.Piece), root k ⊆ {v}) (h : ∀ (k : C.Piece), X.MixRate k (root k) (cost k)) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ ∑ k, cost k
+Gap.Ear.Wiring.combine_mix {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) (r : C.Piece) {T : Finset C.Piece} (h : X.Paid T) (hr : r ∉ T) (v : V) (m : C.Piece → ℕ)
+  (hp : ∀ k ∉ T, X.MixRate k (if k = r then {v} else ∅) (Ear.Wiring.base k + 2 * ↑(m k) - if k = r then 4 else 0)) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, m k)
+Gap.Ear.Wiring.Batch.mix {V : Type} [Fintype V] [DecidableEq V] {M G : SimpleGraph V} {X : Ear.Wiring M G}
+  (L : (k : Contraction.Member M) → Option (X.Pivot k)) (P : Contraction.Member M → V → Finset X.Wire) (hc : Subcubic M)
+  (hp : ∀ (k : Contraction.Member M), L k = none → Missing.Bundle (P k) X.a X.b)
+  {root : Contraction.Member M → Finset V} {cost : Contraction.Member M → ℝ} (T : Finset (Contraction.Member M))
+  (hr : ∀ k ∈ T, X.ReadyFare k (root k) (cost k)) (hn : ∀ k ∈ T, L k = none) :
+  ∃ I x p B,
+    (∀ (i : I), 0 ≤ p i) ∧
+      ∑ i, p i = 1 ∧
+        (∀ (i : I) (v : V), Even (Source.chosen X.a X.b (B i) v)) ∧
+          (∀ k ∉ T, Accounts.SiteLaw X.a X.b (Contraction.fiber k) p B) ∧
+            (∀ k ∉ T, L k = none → Accounts.Equipped (P k) (Contraction.fiber k) p B) ∧
+              (∀ k ∉ T, L k ≠ none → ∀ (i : I), ∃ e ∈ X.outs k, B i e = true) ∧
+                ∀ k ∈ T, X.Fare k (root k) (cost k) I p fun i d => B i (Sum.inr d)
+Gap.Ear.Wiring.Hybrid.collect {V : Type} [Fintype V] [DecidableEq V] {M G : SimpleGraph V} {X : Ear.Wiring M G}
+  (H : X.Hybrid) (root : Contraction.Member M → Finset V) (cost : Contraction.Member M → ℝ)
+  (hr : ∀ k ∈ H.T, X.ReadyFare k (root k) (cost k)) :
+  ∃ I x w B,
+    (∀ (i : I), 0 < w i) ∧
+      ∑ i, w i = 1 ∧
+        (∀ (i : I) (v : V), Contraction.part M v ∉ H.T → Even (Source.chosen H.A X.b (B i) v)) ∧
+          (∀ (e : X.Wire), Contraction.part M (X.a e) ∉ H.T → (∑ i, if B i e = true then w i else 0) = 2 / 3) ∧
+            (∀ k ∉ H.T, Accounts.Equipped H.P (Contraction.fiber k) w B) ∧
+              ∀ k ∈ H.T, X.Fare k (root k) (cost k) I w fun i d => B i (Sum.inr d)
+Gap.Ear.Wiring.Hybrid.patch {V : Type} [Fintype V] [DecidableEq V] {M G : SimpleGraph V} {X : Ear.Wiring M G}
+  (H : X.Hybrid) (root : Contraction.Member M → Finset V) (cost : Contraction.Member M → ℝ)
+  (hr : ∀ k ∈ H.T, X.ReadyFare k (root k) (cost k)) (ha : ∀ k ∈ H.T, ∀ e ∈ X.outs k, H.A e = X.a e) :
+  ∃ I x w B,
+    (∀ (i : I), 0 < w i) ∧
+      ∑ i, w i = 1 ∧
+        (∀ (i : I) (v : V), Even (Source.chosen H.A X.b (B i) v)) ∧
+          (∀ (e : X.Wire), Contraction.part M (X.a e) ∉ H.T → (∑ i, if B i e = true then w i else 0) = 2 / 3) ∧
+            (∀ k ∉ H.T, Accounts.Equipped H.P (Contraction.fiber k) w B) ∧
+              ∀ k ∈ H.T, X.Fare k (root k) (cost k) I w fun i d => B i (Sum.inr d)
+Gap.Ear.Wiring.inactive_offsite {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} {R : Finset V}
+  (X : Ear.Wiring C.packing G) (k : C.Piece) {t : V} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k)
+  (ht : t ∈ Contraction.fiber k) (h₀ : ∀ e ∈ X.outs k, X.a e = t) (hu : (X.outs k).card ≤ 1)
+  (ha : ∀ i ∈ Contraction.fiber k, i ≠ t → C.Corner i → (X.insideAt k i).card = 2 → X.Active k i)
+  (hn : ∀ v ∈ Contraction.fiber k, v ≠ t → ¬X.Active k v) (he : R = if X.outs k = ∅ then {t} else ∅) :
+  Accounts.GateCan G X.a X.b (Contraction.fiber k) R X.level (Ear.Wiring.base k - 4 * ↑R.card)
+Gap.Ear.Wiring.root_ring {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} {t : V} (hr : C.RingMember k) (hex : ¬C.Exceptional k)
+  (ht : t ∈ Contraction.fiber k) (ha : X.EffectiveCorners k) (ho : X.outs k = ∅) :
+  X.Accountable k {t} (Ear.Wiring.base k - 4)
+Gap.Ear.Wiring.sole_ring {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k)
+  (ha : X.EffectiveCorners k) (ho : (X.outs k).card = 1) : X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.thin_ring {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (X : Ear.Wiring C.packing G) {k : C.Piece} (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k)
+  (ha : X.EffectiveCorners k) (ho : (X.outs k).card = 2) (hs : X.Separate k) (ht : X.ThinPair k)
+  (hl : X.LinkedExits k) : X.Accountable k ∅ (Ear.Wiring.base k)
+Gap.Ear.Wiring.fare_two_complete {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (Y : Ear.Wiring C.packing G) {u : C.Piece} {r s : Y.Wire} {a b : ↥(Contraction.fiber u)} (hk : C.RingMember u)
+  (hn : ¬C.Exceptional u)
+  (hd : ∀ (i : ↥(Contraction.fiber u)), C.Corner ↑i → (Slots.neigh (Contraction.inside u) i).card = 2 → Y.Active u ↑i)
+  (haway :
+    ∀ (S : Finset ↥(Contraction.fiber u)),
+      a ∉ S → b ∉ S → ∀ i ∈ S, (Slots.neigh (Contraction.inside u) i).card = 3 → Shore.d (Contraction.inside u) S ≠ 2)
+  (ho : Y.Down u) (hout : Y.outs u = {r, s}) (hi : Y.a r = ↑a) (hj : Y.a s = ↑b) (hne : a ≠ b)
+  (hl : Y.Away u (C.owner (Y.b r)) (C.owner (Y.b s))) : Y.ReadyFare u ∅ (Ear.Wiring.base u)
+Gap.Adaptive.Member.automatic {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} {k : C.Piece}
+  {p a : ↥(Contraction.fiber k)} (hk : C.RingMember k) (hn : ¬C.Exceptional k) (hpa : p ≠ a)
+  (hcorn :
+    ∀ (i : ↥(Contraction.fiber k)), C.Corner ↑i → i ≠ p → i ≠ a → (Slots.neigh (Contraction.inside k) i).card = 3)
+  (haway :
+    ∀ (S : Finset ↥(Contraction.fiber k)),
+      p ∉ S → a ∉ S → ∀ i ∈ S, (Slots.neigh (Contraction.inside k) i).card = 3 → Shore.d (Contraction.inside k) S ≠ 2) :
+  Source.Strict (Contraction.inside k) p a
+Gap.Adaptive.Member.strict {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} {k : C.Piece}
+  {p a : ↥(Contraction.fiber k)} (hk : C.RingMember k) (hn : ¬C.Exceptional k) (hpa : p ≠ a)
+  (hnc : ∃ i, (Slots.neigh (Contraction.inside k) i).card = 3)
+  (hcorn :
+    ∀ (i : ↥(Contraction.fiber k)), C.Corner ↑i → i ≠ p → i ≠ a → (Slots.neigh (Contraction.inside k) i).card = 3)
+  (haway :
+    ∀ (S : Finset ↥(Contraction.fiber k)),
+      p ∉ S → a ∉ S → ∀ i ∈ S, (Slots.neigh (Contraction.inside k) i).card = 3 → Shore.d (Contraction.inside k) S ≠ 2) :
+  Source.Strict (Contraction.inside k) p a
+Gap.Cover.guarded_linked {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) :
+  ∃ X, X.outs r = ∅ ∧ X.GoodGroup {r}ᶜ ∧ X.ForestActive ∧ ∀ (k : C.Piece), X.LinkedExits k
+Gap.Ear.Wiring.ForestActive.pair {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} {k : C.Piece}
+  {X : Ear.Wiring C.packing G} (h : X.ForestActive) (h₀ : C.allowance k = 0) (hl : X.LinkedExits k) (hp : X.Separate k)
+  (hn : (X.outs k).card = 2) : X.EffectiveCorners k
+Gap.Ear.Wiring.ForestActive.closed {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {k : C.Piece} {X : Ear.Wiring C.packing G} (h : X.ForestActive) (h₀ : C.allowance k = 0) (hn : X.outs k = ∅) :
+  X.EffectiveCorners k
+Gap.Cover.layer_ringless {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (hr : C.Ringless) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+Gap.Cover.layer_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(C.defect + ∑ k, Ear.Wiring.ringCharge r k)
+Gap.Cover.layered {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) : ∃ X, X.outs r = ∅ ∧ X.GoodGroup {r}ᶜ
+Gap.Cover.layer_cost {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {X : Ear.Wiring C.packing G} {r : C.Piece} {T : Finset C.Piece} (hs : T ⊆ {r}ᶜ) (hp : X.Paid T) (d : C.Piece → ℕ)
+  (hroot :
+    ∀ v ∈ Contraction.fiber r,
+      Accounts.GateCan G X.a X.b (Contraction.fiber r) {v} X.level (Ear.Wiring.base r + 2 * ↑(C.allowance r + d r) - 4))
+  (h : ∀ k ∉ T, k ≠ r → X.Rate k ∅ (Ear.Wiring.base k + 2 * ↑(C.allowance k + d k))) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(C.defect + ∑ k, d k)
+Gap.Ear.Wiring.ring_shore {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} {R : Finset V}
+  (X : Ear.Wiring C.packing G) (k : C.Piece) (hr : C.RingMember k) (hex : ¬C.Exceptional k) (hd : X.Down k) {t : V}
+  (ht : t ∈ Contraction.fiber k) (hs : X.Limited k t) {T : Finset V} (hn : X.NarrowShore k t T)
+  (he : R = if Missing.ports X.a X.b (Contraction.fiber k) t = ∅ then {t} else ∅) :
+  Accounts.GateCan G X.a X.b (Contraction.fiber k) R X.level (Ear.Wiring.base k - 4 * ↑R.card)
+Gap.Ear.Wiring.narrow_strict {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : Ear.Wiring C.packing G) (k : C.Piece) {Z : Finset V} (hm : Accounts.Narrow H.a H.b (Contraction.fiber k) Z)
+  (hr : C.RingMember k) (hex : ¬C.Exceptional k) (x y : ↥Z) (hne : x ≠ y) (hx : (Missing.inner H.a H.b Z ↑x).card = 2)
+  (hy : (Missing.inner H.a H.b Z ↑y).card = 2)
+  (heq : ∀ v ∈ Z, v ≠ ↑x → v ≠ ↑y → Missing.inner H.a H.b Z v = H.insideAt k v)
+  (h₃ : ∀ v ∈ Z, C.Corner v → (H.insideAt k v).card ≠ 2) : Accounts.StrictPair G Z x y
+Gap.Accounts.closed_at {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] {G : SimpleGraph V}
+  {a b : E → V} {rank : V → ℕ} {S R : Finset V} {t : V} {r : E → Bool} (hg : ∀ (e : E), G.Adj (a e) (b e))
+  (ho : Accounts.Descends a b S rank) (hr : Disjoint S R → ∃ e ∈ Missing.outgoing a b S, r e = true)
+  {K : SimpleGraph ↥S} (hhost : ∀ (i j : ↥S), K.Adj i j → G.Adj ↑i ↑j)
+  (hn : ∀ v ∈ S, v ≠ t → ¬Circle.Stem.Safe a b v fun e => decide (e ∈ Missing.inner a b S v)) {c : Assembly.Piece ↥S}
+  (hc : Tour K c) : Accounts.GateCan G a b S R rank (3 * length c + ∑ e ∈ Missing.outgoing a b S, Labelled.price r e)
+Gap.Source.Mobile.joint {X D : Type} [Fintype X] [DecidableEq X] [Fintype D] {a b : D → X} {Q : X → Source.Demand D}
+  {T : Finset X} (hl : ∀ (e : D), a e ≠ b e) (hb : Labelled.noBridge a b) (hr : ∀ x ∈ T, Source.Mobile a b x (Q x)) :
+  ∃ I x w C, (∀ (i : I), 0 < w i) ∧ Accounts.Law a b w C ∧ ∀ x_1 ∈ T, Q x_1 I w C
+Gap.pivot_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => PivotClass) = 4 / 3
+Gap.ratio_iff_pivot : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ PivotRemaining
+Gap.Cover.balance_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (P : Contraction.Plan C.packing G) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(C.balance P)
+Gap.Cover.one_possible {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (hd : ↑C.defect ≤ 2 * (LP G - ↑(Fintype.card V)))
+  (h : ∀ (i j : C.Piece), C.Possible i → C.Possible j → i = j) : C.PivotBound
+Gap.Cover.noncut_ringless {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (hq : TwoConnected (Contraction.graph C.packing G)) (hr : C.Ringless) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+Gap.Cover.noncut_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (hq : TwoConnected (Contraction.graph C.packing G)) (r : C.Piece) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(C.defect + ∑ k, Ear.Wiring.ringCharge r k)
+Gap.Cover.pivot_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (P : Contraction.Plan C.packing G) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(C.defect + ∑ k, C.pivotTax P k)
+Gap.Ear.Wiring.Batch.law {V : Type} [Fintype V] [DecidableEq V] {M G : SimpleGraph V} {X : Ear.Wiring M G}
+  (L : (k : Contraction.Member M) → Option (X.Pivot k)) (P : Contraction.Member M → V → Finset X.Wire) (hc : Subcubic M)
+  (hp : ∀ (k : Contraction.Member M), L k = none → Missing.Bundle (P k) X.a X.b) :
+  ∃ I x p B,
+    Accounts.Law X.a X.b p B ∧
+      (∀ (k : Contraction.Member M), L k = none → Accounts.Equipped (P k) (Contraction.fiber k) p B) ∧
+        ∀ (k : Contraction.Member M), L k ≠ none → ∀ (i : I), ∃ e ∈ X.outs k, B i e = true
+Gap.feasible_iff_connected {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 2 ≤ Fintype.card V) :
+  (∃ x, Feasible G x) ↔ G.Connected
+Gap.LP_attained {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hx : ∃ x, Feasible G x) :
+  ∃ x, Feasible G x ∧ cost x = LP G
+Gap.Theta.exact_values (n : ℕ) :
+  Feasible (Theta.graph n) (Theta.unit n) ∧
+    Tour (Theta.graph n) (Theta.witness n) ∧
+      cost (Theta.unit n) = 3 * (↑n + 2) ∧
+        length (Theta.witness n) = 4 * (↑n + 2) - 2 ∧
+          (∀ (x : Theta.V n → Theta.V n → ℝ), Feasible (Theta.graph n) x → cost (Theta.unit n) ≤ cost x) ∧
+            ∀ (t : Theta.V n → Theta.V n → ℕ), Tour (Theta.graph n) t → length (Theta.witness n) ≤ length t
+Gap.Theta.floor_tight (n : ℕ) : length (Theta.witness n) = ↑⌊4 * (cost (Theta.unit n) - 1) / 3⌋
+Gap.unrestricted_ratio_bounds :
+  (4 / 3 ≤ integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) ∧
+    (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) ≤ 2
+Gap.subcubic_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => Subcubic) = 4 / 3
+Gap.oneHigh_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => OneHigh) = 4 / 3
+Gap.integer_floor {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 4 ≤ Fintype.card V)
+  (h : IntegerOpt G) : tsp G ≤ ↑⌊4 * (LP G - 1) / 3⌋
+Gap.integer_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => IntegerOpt) = 4 / 3
+Gap.tree_bound {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 3 ≤ Fintype.card V)
+  (hg : TwoConnected G) (T : Rooted G) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑T.count
+Gap.packing_bound {V : Type} [Fintype V] [DecidableEq V] {F G : SimpleGraph V} (hn : 3 ≤ Fintype.card V)
+  (hg : TwoConnected G) (hf : F ≤ G) (hd : Slots.DegreeTwo F) {P : Finset V} (hp : CycleHit F P) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(P.card + ∑ v, (2 - (Slots.neigh F v).card))
+Gap.cover_lemma {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ} (hn : 4 ≤ Fintype.card V)
+  (hx : Feasible G x) (hc : Capped x) : ∃ C, ↑C.defect ≤ 2 * (cost x - ↑(Fintype.card V))
+Gap.RingLines.Completion.tour {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {C : Cover G}
+  (h : RingLines.Completion C F) (hn : 3 ≤ Fintype.card V) (hg : TwoConnected G) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * (↑C.defect + ↑(RingLines.excess C F))
+Gap.additive_bound {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ} (hn : 4 ≤ Fintype.card V)
+  (hg : TwoConnected G) (hx : Feasible G x) :
+  ∃ C F t,
+    RingLines.Completion C F ∧
+      ↑C.defect ≤ 2 * (cost x - ↑(Fintype.card V)) ∧ Tour G t ∧ 3 * length t ≤ 4 * (cost x - 1) + 2 * ↑(overhead C F)
+Gap.main_of_rounding (hr : CoverRounding) {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+  (hn : 4 ≤ Fintype.card V) (hg : G.Connected) : tsp G ≤ ↑⌊4 * (LP G - 1) / 3⌋
+Gap.ratio_of_weak_rounding (hr : WeakRounding) :
+  (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3
+Gap.Bipolar.bound {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 4 ≤ Fintype.card V)
+  (hg : TwoConnected G) : ∃ m, Tour G m ∧ 3 * length m ≤ 4 * ↑(Fintype.card V) - 2 + ↑(Bipolar.surplus G)
+Gap.Bipolar.spanning {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V} (hn : 4 ≤ Fintype.card V)
+  (hg : TwoConnected H) (hle : H ≤ G) (hs : ↑(Bipolar.surplus H) ≤ 4 * (LP G - ↑(Fintype.card V)) + 2) :
+  ∃ m, Tour G m ∧ 3 * length m ≤ 4 * LP G
+Gap.surplus_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] G => ¬LargeSurplus G ∨ Subcubic G) = 4 / 3
+Gap.Tight.six {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ} (hn : 2 ≤ Fintype.card V)
+  (hs : Fintype.card V ≤ 6) (hx : Feasible G x) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * cost x
+Gap.Tight.tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ} {B : Finset (Finset V)}
+  (hn : 4 ≤ Fintype.card V) (hg : TwoConnected G) (hx : Feasible G x) (hc : Capped x) (he : Essential G x)
+  (h : Tight.Determines x B) : ∃ t, Tour G t ∧ 3 * length t ≤ 2 * (cost x + ↑(Fintype.card V) - 1 + ↑B.card)
+Gap.Cover.pruned_ringless {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (P : Contraction.Plan C.packing G) [Nontrivial (C.TrunkV P)]
+  (hq : TwoConnected (Contraction.graph C.packing G)) (hs : 3 ≤ Fintype.card C.Piece) (hr : C.Ringless)
+  (he : ∀ (k : C.Piece), C.Ordinary k → P.tree.Kept C.mandatory k → k = P.tree.root) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+Gap.Cover.Prunable.tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G} (h : C.Prunable)
+  (hg : TwoConnected G) (hn : 3 ≤ Fintype.card V) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * ↑(Fintype.card V) + 2 * ↑C.defect
+Gap.Cover.Installed.tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  {P : Contraction.Plan C.packing G} {X : Ear.Wiring C.packing G} {T : Finset C.Piece} (h : C.Installed P X T) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, Cover.trunkBill X T k)
+Gap.Cover.Augmentation.ring_cut {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : C.Augmentation) (k : C.Piece) (hs : H.ThinSites k) (hr : C.RingMember k) (h0 : C.allowance k = 0)
+  (hroot : k ≠ H.plan.tree.root) {T : Finset V} (ht : T ⊆ Contraction.fiber k) (hl : H.plan.lower k ∉ T)
+  (hb : Accounts.Branching (Contraction.Plan.a H.links) (Contraction.Plan.b H.links) (Contraction.fiber k) T)
+  (hc : (Accounts.crosses (Contraction.Plan.a H.links) (Contraction.Plan.b H.links) (Contraction.fiber k) T).card ≤ 2)
+  (ho :
+    ∀ (e : Contraction.Plan.Label H.links),
+      Contraction.Plan.a H.links e ∈ T → Contraction.Plan.b H.links e ∈ Contraction.fiber k)
+  (ha : H.SmallContacts k T) : H.fitsGate k (H.allowanceCost k 0)
+Gap.peak_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => PeakClass) = 4 / 3
+Gap.ratio_iff_critical : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ Critical
+Gap.Source.Piece.strict {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {p x : V} (h : Source.Piece G p x)
+  (hn : ∃ i, (Slots.neigh G i).card = 3) : Source.Strict G p x
+Gap.Source.section_eleven_full {X V D : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X] [Fintype D]
+  {G : SimpleGraph V} {p a : V} {C : Finset V} {L : Source.Exterior X V D} {d e : D} (hg : G.Connected)
+  (hb : Bridgeless G) (hd : Subcubic G)
+  (hpair : ∀ (i : V), (Slots.neigh G i).card = 3 → ∃ j ∈ C, ∃ k ∈ C, j ≠ k ∧ G.Adj i j ∧ G.Adj i k)
+  (hactive : ∀ i ∈ C, (Slots.neigh G i).card = 2 → L.Effective i) (htri : Source.Triangles G C)
+  (haway : ∀ (S : Finset V), p ∉ S → a ∉ S → ∀ i ∈ S, (Slots.neigh G i).card = 3 → Shore.d G S ≠ 2) (hne : p ≠ a)
+  (hl : L.Linked p a) (ha : Source.Exit L a d) (hp : Source.Exit L p e) (he : ∃ i, Source.Inner p a i ∧ L.Effective i) :
+  Source.Realizable G L p a d e
+Gap.Cover.ear_system {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) : ∃ X, X.System r
+Gap.Cover.mixed_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (r : C.Piece) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, C.earDemand r k)
+Gap.Cover.ordinary_tour {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (ho : ∀ (k : C.Piece), C.Ordinary k) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1)
+Gap.Cover.ringless_zero {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (C : Cover G) (hg : TwoConnected G)
+  (hn : 3 ≤ Fintype.card V) (hr : C.Ringless) (h0 : C.defect = 0) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1)
+Gap.member_ratio : (integralityRatio fun {W} [Fintype W] [DecidableEq W] => MemberClass) = 4 / 3
+Gap.Cover.via_demand {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 3 ≤ Fintype.card V)
+  (hg : TwoConnected G) (C : Cover G) (r : C.Piece) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, C.demand r k)
+Gap.Accounts.assemble {V E K : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype K] [DecidableEq K]
+  {G : SimpleGraph V} {a b : E → V} {cell root : K → Finset V} {rank : V → ℕ} {owner : V → K} {base : V}
+  (hc : ∀ (v : V) (k : K), v ∈ cell k ↔ owner v = k) (hr : ∀ (k : K), root k ⊆ {base})
+  (hord : ∀ (k : K), ∀ v ∈ cell k, ∀ w ∈ cell k, rank v = rank w) (hl : ∀ (e : E), a e ≠ b e)
+  (hb : Labelled.noBridge a b) (cost : K → ℝ) (h : ∀ (k : K), Accounts.Can G a b (cell k) (root k) rank (cost k)) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ ∑ k, cost k
+Gap.Cover.Augmentation.allocate {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : C.Augmentation) (hg : TwoConnected G) (m : C.Piece → ℕ) (h : ∀ (k : C.Piece), H.Price k (m k)) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, m k)
+Gap.Cover.Augmentation.exact_round {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : C.Augmentation) (hg : TwoConnected G) (m : C.Piece → ℕ) (h : ∀ (k : C.Piece), H.Price k (m k))
+  (hc : ∑ k, m k ≤ C.defect) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+Gap.Cover.Augmentation.budget {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : C.Augmentation) (hg : TwoConnected G) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect + 2 * ∑ k, ↑(H.excess k)
+Gap.Cover.Augmentation.pooled {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Cover G}
+  (H : C.Augmentation) (hg : TwoConnected G) :
+  ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑(∑ k, H.chargeCount k)
+Gap.pooled_rounding {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ} (hg : TwoConnected G)
+  (h : ¬OverBudget G x) : ∃ t, Tour G t ∧ 3 * length t ≤ 4 * cost x
+Gap.ratio_iff_joint : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ JointRemaining
+Gap.ratio_iff_residual : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ Residual
+Gap.ratio_iff_essential : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ EssentialRounding
+Gap.ratio_iff_remaining : (integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3 ↔ Remaining
+structure Gap.Feasible {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (x : V → V → ℝ) : Prop
+number of parameters: 5
+fields:
+  Gap.Feasible.symm : ∀ (i j : V), x i j = x j i
+  Gap.Feasible.nonneg : ∀ (i j : V), 0 ≤ x i j
+  Gap.Feasible.supp : ∀ (i j : V), ¬G.Adj i j → x i j = 0
+  Gap.Feasible.cuts : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 2 ≤ cut x S
+constructor:
+  Gap.Feasible.mk {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ}
+    (symm : ∀ (i j : V), x i j = x j i) (nonneg : ∀ (i j : V), 0 ≤ x i j) (supp : ∀ (i j : V), ¬G.Adj i j → x i j = 0)
+    (cuts : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 2 ≤ cut x S) : Feasible G x
+structure Gap.Tour {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (t : V → V → ℕ) : Prop
+number of parameters: 5
+fields:
+  Gap.Tour.symm : ∀ (i j : V), t i j = t j i
+  Gap.Tour.supp : ∀ (i j : V), ¬G.Adj i j → t i j = 0
+  Gap.Tour.even : ∀ (i : V), Even (deg t i)
+  Gap.Tour.conn : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 0 < cut t S
+constructor:
+  Gap.Tour.mk {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {t : V → V → ℕ}
+    (symm : ∀ (i j : V), t i j = t j i) (supp : ∀ (i j : V), ¬G.Adj i j → t i j = 0) (even : ∀ (i : V), Even (deg t i))
+    (conn : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 0 < cut t S) : Tour G t
+def Gap.cost : {V : Type} → [Fintype V] → (V → V → ℝ) → ℝ :=
+fun {V} [Fintype V] x => (∑ i, deg x i) / 2
+def Gap.length : {V : Type} → [Fintype V] → (V → V → ℕ) → ℝ :=
+fun {V} [Fintype V] t => ↑(∑ i, deg t i) / 2
+def Gap.LP : {V : Type} → [Fintype V] → [DecidableEq V] → SimpleGraph V → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] G => sInf {r | ∃ x, Feasible G x ∧ cost x = r}
+def Gap.tsp : {V : Type} → [Fintype V] → [DecidableEq V] → SimpleGraph V → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] G => sInf {r | ∃ t, Tour G t ∧ length t = r}
+def Gap.ratios : ({W : Type} → [Fintype W] → [DecidableEq W] → SimpleGraph W → Prop) → Set ℝ :=
+fun P => {r | ∃ W x x_1 H, 4 ≤ Fintype.card W ∧ (∃ y, Feasible H y) ∧ P H ∧ tsp H / LP H = r}
+def Gap.integralityRatio : ({W : Type} → [Fintype W] → [DecidableEq W] → SimpleGraph W → Prop) → ℝ :=
+fun P => sSup (ratios fun {W} [Fintype W] [DecidableEq W] => P)
+def Gap.connectedRatiosFrom : ℕ → Set ℝ :=
+fun m => {r | ∃ W x x_1 H, m ≤ Fintype.card W ∧ H.Connected ∧ tsp H / LP H = r}
+def Gap.CoverRounding : Prop :=
+∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V),
+  4 ≤ Fintype.card V →
+    TwoConnected G → ∀ (C : Cover G), ∃ t, Tour G t ∧ 3 * length t ≤ 4 * (↑(Fintype.card V) - 1) + 2 * ↑C.defect
+def Gap.AugmentedLayout : Prop :=
+∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V} (C : Cover G),
+  TwoConnected G →
+    3 ≤ Fintype.card V →
+      ∀ (r : C.Piece),
+        ∃ X,
+          X.outs r = ∅ ∧
+            X.ForestActive ∧ (∀ (k : C.Piece), X.LinkedExits k) ∧ ∃ S ⊆ {r}ᶜ, X.Paid S ∧ ∀ k ∉ S, k ≠ r → X.Admissible k
+def Gap.TwoCubicPrice : Prop :=
+∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V} {C : Cover G} (X : Ear.Wiring C.packing G)
+  (k : C.Piece), X.CubicRule k
+def Gap.ProtectedPrice : Prop :=
+∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V} {C : Cover G} (X : Ear.Wiring C.packing G)
+  (k : C.Piece),
+  X.ForestActive → X.LinkedExits k → X.ProtectedTriple k → X.MixRate k ∅ (Ear.Wiring.base k + 2 * ↑(C.allowance k))
+'Gap.graphic_tsp_integrality_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.graphic_tsp_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.graphic_tsp_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.graphic_tsp_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.graphic_tsp_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.all_orders_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.cover_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.augmented_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.two_cubic_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.protected_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Theta.optima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Theta.approach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.triple_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.sprouted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.cubic_fare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.triple_quoted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.triple_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.quiet_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.triple_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.thin_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.protected_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Estimate.dual_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Dual.patched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Dual.spend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Mobile.group_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.collected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_of_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.rounding_of_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.local_to_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.quiet_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.quiet_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.quiet_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.trunk_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.full_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.one_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.refund' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.exceptional_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.mix_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.together_offsite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.sole_offsite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.assemble_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.combine_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Batch.mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Hybrid.collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Hybrid.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.inactive_offsite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.root_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.sole_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.thin_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.fare_two_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Member.automatic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Member.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.guarded_linked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.ForestActive.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.ForestActive.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.layer_ringless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.layer_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.layered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.layer_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.ring_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.narrow_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.closed_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Mobile.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.pivot_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.balance_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.one_possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.noncut_ringless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.noncut_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.pivot_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Batch.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.feasible_iff_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.LP_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Theta.exact_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Theta.floor_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.unrestricted_ratio_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.subcubic_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.oneHigh_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.integer_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.integer_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.tree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.cover_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.RingLines.Completion.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.additive_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.main_of_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_of_weak_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Bipolar.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Bipolar.spanning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.surplus_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.pruned_ringless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Prunable.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Installed.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.ring_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.peak_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Piece.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.section_eleven_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.ear_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.mixed_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.ordinary_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.ringless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.member_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.via_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.allocate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.exact_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.pooled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.pooled_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_essential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_iff_remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Reached.actual_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Reached.actual_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Reached.wide_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.circle_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.ring_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.pivot_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.free_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.free_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.order_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.ordinary_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.combine_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.assemble_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Pivot.adjusted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Pivot.target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Rate.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Redirect.lower_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.host_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.host_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.pruned_host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Trunk.plain_noncut_allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.Redirect.both_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.color_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Installed.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.install' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.pruned_useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Trunk.plain_allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Installed.paid_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.together_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.together_light' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.narrow_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.two_terminal_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.three_terminal_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.two_terminal_two_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.two_terminal_robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.tsp_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tour.cut_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.cap_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.degree_penalty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.FractionalTwoFactor.exists_rings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ring.odd_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Labelled.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Labelled.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.subcubic_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.spanning_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.sparse_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.two_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.three_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.two_terminal_strict_long_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Separation.split_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Separation.common_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Separation.first_ear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Circle.network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Circle.Stem.split_bridgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Circle.two_exit_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Circle.chordGate_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Circle.descending' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Links.spanning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Links.Tree.orient_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Links.Pieces.pruned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Separation.first_ear_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Separation.first_ear_two_centers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Plain.bridgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Plain.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Plain.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Integer.sparsity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Integer.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.paid_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.few_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.RingLines.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.RingLines.exact_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.RingLines.few_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.peaks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.ringless_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.mixed_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.PricedSystem.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.pruned_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.install_network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.priced_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.PricedSystem.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.separate_timed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.light' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Wiring.System.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.extend_ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.one_root_tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.one_root_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.EarBudgeted.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.two_terminal_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Network.three_terminal_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Minimal.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.select_narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.Narrow.sturdy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.Sturdy.nonseparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.Narrow.ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.price_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.cut_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.narrow_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.strict_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Links.Tree.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.trunk_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.trunk_keeps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.force_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.split_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.shore_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.shore_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.refine_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.common_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.pair_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.one_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Budgeted.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.OverBudget.not_budgeted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.bundles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.parity_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.split_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.terminal_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.terminal_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.terminal_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Accounts.cycle_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.cycle_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.member_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.OverBudget.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.at_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.omitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.plain_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Assembly.Realization.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Assembly.Plan.tour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Assembly.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.easy_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.block_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.ratio_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.no_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.laminar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Shore.basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Patch.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Patch.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Patch.factor_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Coupling.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Coupling.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Coupling.triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.CutLaw.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.CutLaw.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.CutLaw.two_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.core_bridgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.bridgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.noncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.Plan.orient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.total_allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.plain_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.prescribed_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Saving.two_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Saving.three_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.two_terminal_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.three_terminal_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Replacement.shore_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Replacement.two_edge_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Replacement.strict_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adjacent.shorter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adjacent.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Arm.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Arm.doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Arm.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Prism.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Contraction.Plan.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Cover.Augmentation.hasPlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.two_terminal_unsubdivided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.saving_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.saving_one_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.one_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.protected_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.two_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.two_thick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Outcome.exit_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.ordered_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.root_or_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.source_off_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.member_credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.gate_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.gate_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Missing.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.menger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.allowed_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.first_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.essential_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.first_network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.first_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.exits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.chord_or_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Private.bipartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Private.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.contacts_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.exits_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Ear.Turn.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Blocks.split_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.support_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Bipolar.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Bipolar.priced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.surplus_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.uncross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.Useful.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.Useful.fractional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Tight.few' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Levels.Paths.two_terminal_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Levels.Paths.three_terminal_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.Region.network' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.BothLaw.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.at_most_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.two_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.no_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.remaining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Source.TwoInput.inactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Primitive.pair_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.ChainParity.bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Levels.Paths.two_terminal_chain_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.Adaptive.Levels.Paths.three_terminal_chain_parity' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,94 @@
+name: Verify graphic TSP integrality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    name: Clean Lean build and kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      LEAN_NUM_THREADS: "2"
+      EXPECTED_LEAN_TREE: "83c4c6d6393464ceafff7e948bf91609543b8b25"
+    steps:
+      - name: Check out the proof
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Lean source tree and count modules
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD:Lean
+          modules=$(git ls-files 'Lean/*.lean' | wc -l)
+          echo "$modules Lean source files"
+          # Check the original release against the published proof snapshot.
+          if ! git cat-file -p HEAD | grep -q '^parent '; then
+            test "$(git rev-parse HEAD:Lean)" = "$EXPECTED_LEAN_TREE"
+            test "$modules" -eq 700
+          fi
+          test -z "$(git ls-files 'Lean/*.olean')"
+          cat Lean/lean-toolchain
+          cat Lean/lakefile.toml
+          df -h .
+          free -h
+      - name: Make room on the disposable hosted runner for Mathlib
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+        run: |
+          sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h .
+      - name: Install the pinned Lean toolchain and build Gap from source
+        env:
+          MATHLIB_CACHE_DIR: ${{ runner.temp }}/mathlib-downloads
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: Lean
+          auto-config: "false"
+          build: "true"
+          build-args: "Gap"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+      - name: Check the dependency pins and final theorem statements
+        working-directory: Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean --version
+          git diff --exit-code -- .
+          python3 - <<'PY'
+          import json, subprocess
+          for p in json.load(open('lake-manifest.json'))['packages']:
+              rev = subprocess.check_output(['git','-C','.lake/packages/' + p['name'],'rev-parse','HEAD'], text=True).strip()
+              print(p['name'],rev)
+              if rev != p['rev']:
+                  raise SystemExit('Dependency revision mismatch')
+          PY
+          lake env lean Check.lean
+          lake env lean Audit.lean > "$RUNNER_TEMP/audit.log"
+          grep -E "^'Gap\.(graphic_tsp_|all_orders_ratio|Theta\.optima|Theta\.approach|ratio_from|cover_rounding)" "$RUNNER_TEMP/audit.log"
+      - name: Verify the independently stated cut LP, integral tours and sharp supremum
+        working-directory: Lean
+        run: lake env lean ../verification/Independent.lean
+      - name: Check axiom dependencies of every project theorem
+        working-directory: Lean
+        run: lake env lean ../verification/AxiomAudit.lean
+      - name: Replay the final module against its imports
+        working-directory: Lean
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: lake env leanchecker -v Gap.FourThirds
+      - name: Replay all project declarations starting from Mathlib
+        working-directory: Lean
+        env:
+          LEAN_NUM_THREADS: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          free -h
+          lake env lean --run Replay.lean | tee "$RUNNER_TEMP/replay.log"
+          for thm in graphic_tsp_integrality_ratio graphic_tsp_floor all_orders_ratio cover_rounding; do
+            grep -qxF "Kernel replay passed for Gap.$thm" "$RUNNER_TEMP/replay.log"
+          done
+          cat "$RUNNER_TEMP/replay.log" >> "$GITHUB_STEP_SUMMARY"
