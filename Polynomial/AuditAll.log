@@ -1,0 +1,3 @@
+Checked 28334 declarations from Gap and Poly. No new axioms.
+All 20825 theorems passed the axiom check, including 10984 in Poly.
+Permitted dependencies are propext, Classical.choice and Quot.sound.

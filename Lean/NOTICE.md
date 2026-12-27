@@ -1,9 +1,5 @@
 # Source notes
 
-The mathematical target and the numbering of the sections come from the private working note
-*A proposed four-thirds bound for the graphic subtour LP*, dated 26 December 2026.
-The manuscript is separate from this source distribution.
-
 The symmetric matrix convention in `Gap/Common.lean` follows the organization of
 [Mehrdad Sohrabi's Metric-TSP project](https://github.com/Mehrdad-Sohrabi/Metric-TSP/blob/main/Lean/Reservations/Ratio/ExplicitClaim.lean).
 The graphic relaxation uses support in the host and cut lower bounds. It has no degree

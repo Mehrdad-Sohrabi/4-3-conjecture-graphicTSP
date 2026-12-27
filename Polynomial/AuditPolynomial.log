@@ -1,0 +1,2145 @@
+def Poly.Solves : (GraphicTSP.GraphInput → List ℕ) → Prop :=
+fun f =>
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList f ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (f (GraphicTSP.graphInput G)) ∧
+            ↑(f (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+def Poly.Uniform.algorithm : GraphicTSP.GraphInput → List ℕ :=
+Poly.Layout.Physical.Remote.All.trimTour
+def GraphicTSP.RunsInPolyTime : {α β : Type} → (α ↪ List Bool) → (β ↪ List Bool) → (α → β) → Prop :=
+fun {α β} encIn encOut A =>
+  ∃ c d,
+    Turing.MultiTapeTM.ComputableInTimeAndSpace A encIn encOut (fun x => c * ((encIn x).length + 2) ^ d) fun x =>
+      c * ((encIn x).length + 2) ^ d
+def GraphicTSP.IsTourOutput : {n : ℕ} → SimpleGraph (Fin n) → List ℕ → Prop :=
+fun {n} G out => ∃ l, List.map Fin.val l = out ∧ GraphicTSP.IsTour G l
+def Gap.LP : {V : Type} → [Fintype V] → [DecidableEq V] → SimpleGraph V → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] G => sInf {r | ∃ x, Gap.Feasible G x ∧ Gap.cost x = r}
+structure Gap.Feasible {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (x : V → V → ℝ) : Prop
+number of parameters: 5
+fields:
+  Gap.Feasible.symm : ∀ (i j : V), x i j = x j i
+  Gap.Feasible.nonneg : ∀ (i j : V), 0 ≤ x i j
+  Gap.Feasible.supp : ∀ (i j : V), ¬G.Adj i j → x i j = 0
+  Gap.Feasible.cuts : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 2 ≤ Gap.cut x S
+constructor:
+  Gap.Feasible.mk {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {x : V → V → ℝ}
+    (symm : ∀ (i j : V), x i j = x j i) (nonneg : ∀ (i j : V), 0 ≤ x i j) (supp : ∀ (i j : V), ¬G.Adj i j → x i j = 0)
+    (cuts : ∀ (S : Finset V), S.Nonempty → S ≠ Finset.univ → 2 ≤ Gap.cut x S) : Gap.Feasible G x
+Poly.Uniform.solves : Poly.Solves Poly.Uniform.algorithm
+'Poly.Uniform.solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Uniform.polynomial :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList Poly.Uniform.algorithm
+'Poly.Uniform.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Uniform.sharp {n : ℕ} (G : SimpleGraph (Fin n)) (hn : 4 ≤ n) (hg : G.Connected) :
+  GraphicTSP.IsTourOutput G (Poly.Uniform.algorithm (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Uniform.algorithm (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Uniform.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Uniform.ratio {n : ℕ} (G : SimpleGraph (Fin n)) (hn : 2 ≤ n) (hg : G.Connected) :
+  GraphicTSP.IsTourOutput G (Poly.Uniform.algorithm (GraphicTSP.graphInput G)) ∧
+    3 * ↑(Poly.Uniform.algorithm (GraphicTSP.graphInput G)).length ≤ 4 * Gap.LP G
+'Poly.Uniform.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Uniform.approximation {n : ℕ} (G : SimpleGraph (Fin n)) (hn : 2 ≤ n) (hg : G.Connected) :
+  GraphicTSP.IsTourOutput G (Poly.Uniform.algorithm (GraphicTSP.graphInput G)) ∧
+    3 * ↑(Poly.Uniform.algorithm (GraphicTSP.graphInput G)).length ≤ 4 * Gap.tsp G
+'Poly.Uniform.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Uniform.uniform :
+  ∃ A,
+    GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList A ∧
+      ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+        4 ≤ n →
+          G.Connected →
+            GraphicTSP.IsTourOutput G (A (GraphicTSP.graphInput G)) ∧
+              ↑(A (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Uniform.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.graphic_tsp_floor {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hn : 4 ≤ Fintype.card V)
+  (hg : G.Connected) : Gap.tsp G ≤ ↑⌊4 * (Gap.LP G - 1) / 3⌋
+'Gap.graphic_tsp_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.graphic_tsp_integrality_ratio : (Gap.integralityRatio fun {W} [Fintype W] [DecidableEq W] x => True) = 4 / 3
+'Gap.graphic_tsp_integrality_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cubic.bridgeless :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList Poly.Cubic.solve ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          (GraphicTSP.ofSimpleGraph G).IsCubic →
+            (GraphicTSP.ofSimpleGraph G).IsBridgeless →
+              GraphicTSP.IsTourOutput G (Poly.Cubic.solve (GraphicTSP.graphInput G)) ∧
+                3 * (Poly.Cubic.solve (GraphicTSP.graphInput G)).length + 4 ≤ 4 * n ∧
+                  ↑(Poly.Cubic.solve (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Cubic.bridgeless' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.bounded_blocks (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList
+      (Poly.Block.tour (Poly.Block.exactBlock k)) ∧
+    ∀ {m : ℕ} (F : SimpleGraph (Fin m)),
+      4 ≤ m →
+        F.Connected →
+          Poly.Block.Bounded F k ∨ 3 * ↑m ≤ 2 * Gap.LP F + 1 →
+            GraphicTSP.IsTourOutput F (Poly.Block.tour (Poly.Block.exactBlock k) (GraphicTSP.graphInput F)) ∧
+              ↑(Poly.Block.tour (Poly.Block.exactBlock k) (GraphicTSP.graphInput F)).length ≤ ⌊4 * (Gap.LP F - 1) / 3⌋
+'Poly.Block.bounded_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.large_instance_solver :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.fromMenu fun x => []) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          3 * ↑n ≤ 2 * Gap.LP G + 1 →
+            GraphicTSP.IsTourOutput G (Poly.fromMenu (fun x => []) (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.fromMenu (fun x => []) (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.large_instance_solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Matrix.reduce {f : Poly.Block.Matrix.Price} {g : Poly.Block.Matrix.Expand}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Charges.encIn)
+  (hg :
+    Turing.MultiTapeTM.ComputableInPolyTime g
+      (Turing.MultiTapeTM.encPair Poly.Block.Matrix.encInstance GraphicTSP.encBoolList) Poly.Trim.ER)
+  (hs : Poly.Block.Matrix.Valid f g) :
+  Poly.Solves
+    (Poly.Block.tour
+      (Poly.Block.procedure (Poly.Block.prepare (Poly.Block.Matrix.design f))
+        (Poly.Block.recover (Poly.Block.Matrix.draw g))))
+'Poly.Block.Matrix.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.after_cover {f : Poly.Block.Design} {g : Poly.Block.Draw}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.encData Poly.Charges.encIn)
+  (hg :
+    Turing.MultiTapeTM.ComputableInPolyTime g (Turing.MultiTapeTM.encPair Poly.Block.encData GraphicTSP.encBoolList)
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary))
+  (hs : Poly.Block.Works f g) :
+  Poly.Solves (Poly.Block.tour (Poly.Block.procedure (Poly.Block.prepare f) (Poly.Block.recover g)))
+'Poly.Block.after_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.assemble {make : Poly.Block.Prepare} {restore : Poly.Block.Expand}
+  (hm : Turing.MultiTapeTM.ComputableInPolyTime make Poly.Block.encCall Poly.Charges.encIn)
+  (hr :
+    Turing.MultiTapeTM.ComputableInPolyTime restore
+      (Turing.MultiTapeTM.encPair Poly.Block.encCall GraphicTSP.encBoolList)
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary))
+  (hs : Poly.Block.Ready make restore) : Poly.Solves (Poly.Block.tour (Poly.Block.procedure make restore))
+'Poly.Block.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Reports.all_blocks :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput (Turing.MultiTapeTM.encList Poly.Block.Reports.encReport)
+      Poly.Block.Reports.run ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      2 ≤ n →
+        G.Connected →
+          have q := Poly.Block.Reports.run (GraphicTSP.graphInput G);
+          List.map Prod.fst q = GraphicTSP.blocks (GraphicTSP.ofSimpleGraph G, 0) ∧
+            (∀ p ∈ q, Poly.Block.Reports.Valid G p) ∧
+              ↑(List.map Poly.Block.Reports.defect q).sum ≤ 2 * (Gap.LP G - (↑n - 1 + ↑q.length))
+'Poly.Block.Reports.all_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.localCover_blocks :
+  GraphicTSP.RunsInPolyTime Poly.Block.encCall Poly.Trim.ERecord Poly.Block.localCover ∧
+    ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {r : ℕ} {bs : Poly.Block.Entries}
+      (hb : GraphicTSP.BlocksOK (GraphicTSP.ofSimpleGraph G) r bs) {b : Poly.Block.Entry} (hm : b ∈ bs),
+      4 ≤ b.2.1.length →
+        have result := Poly.Block.localCover (GraphicTSP.ofSimpleGraph G, b);
+        (∃! C, Poly.Trim.Recorded result C) ∧
+          ∀ (w : ℕ → ℝ),
+            Poly.Block.LocalLP (GraphicTSP.ofSimpleGraph G) b w →
+              ↑result.2.1 ≤ 2 * ((List.map w b.2.2).sum - ↑b.2.1.length)
+'Poly.Block.localCover_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Face.Raw.Sparse.binary_selection :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput Poly.Face.Raw.encMatrices Poly.Face.Raw.Sparse.matrices ∧
+    (∀ (g : GraphicTSP.GraphInput),
+        Poly.Face.Raw.Sparse.queryBound (Poly.Face.Raw.Sparse.translate g) =
+          14 * List.length (GraphicTSP.Input.edgesOfInput g) + 4 * GraphicTSP.Input.numVerts g + 3) ∧
+      ∀ {n : ℕ} {G : SimpleGraph (Fin n)},
+        Gap.TwoConnected G →
+          4 ≤ n →
+            have out := Poly.Face.Raw.Sparse.matrices (GraphicTSP.graphInput G);
+            have x := Poly.Face.realify (Poly.Face.Raw.value n out.1);
+            have z := Poly.Face.realify (Poly.Face.Raw.value n out.2);
+            Gap.Feasible G x ∧
+              Gap.Capped x ∧
+                Gap.cost x = Gap.LP G ∧
+                  Gap.HalfOptimal x z ∧ Gap.penalty z ≤ 2 * (Gap.LP G - ↑n) ∧ ∃ C, ↑C.defect ≤ Gap.penalty z
+'Poly.Face.Raw.Sparse.binary_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Trim.exact_cover :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput Poly.Trim.ERecord Poly.Trim.coverData ∧
+    ∀ {n : ℕ} {G : SimpleGraph (Fin n)},
+      Gap.TwoConnected G →
+        4 ≤ n →
+          have result := Poly.Trim.coverData (GraphicTSP.graphInput G);
+          (∃! C, Poly.Trim.Recorded result C) ∧ ↑result.2.1 ≤ 2 * (Gap.LP G - ↑n)
+'Poly.Trim.exact_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Matching.Graph.lemma_2_1 {G : GraphicTSP.MGraph} (hG : G.WF) (hd : 1 ≤ G.edges.length)
+  {x : Poly.Matching.Point G.Edge} (hx : Poly.Matching.Feasible (Poly.Matching.Graph.H hG) x) (hp : x.mass = 1) :
+  have z := Poly.Matching.Graph.run hG hd x;
+  Poly.Coupling.Valid z.out ∧
+    (∀ p ∈ z.out.cells, GraphicTSP.Matching.IsPerfectMatching G fun x => x ∈ p.value) ∧
+      (∀ (e : G.Edge), ↑(Poly.Coupling.score (Poly.Matching.used e) z.out.cells) = ↑z.out.den * x.r e) ∧
+        List.length z.out.cells ≤ G.edges.length + 1 ∧
+          z.out.den.size ≤ (Poly.Matching.denom x).size + G.edges.length.size * (G.edges.length + 1) ∧
+            z.weighted ≤ (G.edges.length + 1) * (G.edges.length + 1) ∧
+              z.separated ≤ (G.edges.length + 1) * (2 * G.edges.length + 1)
+'Poly.Matching.Graph.lemma_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Matching.Graph.decomposition_time :
+  Turing.MultiTapeTM.ComputableInPolyTime Poly.Matching.Graph.decomposition Poly.Matching.Graph.instanceCode
+    Poly.Matching.Batch.lawCode
+'Poly.Matching.Graph.decomposition_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Matching.Graph.decomposition_spec {G : GraphicTSP.MGraph} (hG : G.WF) (hd : 1 ≤ G.edges.length)
+  {x : Poly.Matching.Point G.Edge} (hx : Poly.Matching.Feasible (Poly.Matching.Graph.H hG) x) (hm : x.mass = 1) :
+  have p := Poly.Matching.Graph.decomposition (G, Poly.Matching.Batch.values x);
+  Poly.Coupling.Valid p ∧
+    (∀ c ∈ p.cells,
+        List.length c.value = G.edges.length ∧ GraphicTSP.Matching.IsPerfectMatching G (G.edgeSet c.value)) ∧
+      (∀ (e : G.Edge), ↑(Poly.Coupling.score (Poly.Matching.Graph.selected ↑e) p.cells) = ↑p.den * x.r e) ∧
+        List.length p.cells ≤ G.edges.length + 1 ∧
+          p.den.size ≤ (Poly.Matching.denom x).size + G.edges.length.size * (G.edges.length + 1)
+'Poly.Matching.Graph.decomposition_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Kernel.distribution_machine :
+  GraphicTSP.RunsInPolyTime Poly.Kernel.encIn Poly.Matching.Batch.lawCode Poly.Kernel.distribution
+'Poly.Kernel.distribution_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Kernel.distribution_spec {G : GraphicTSP.MGraph} (h : Gap.Adaptive.Primitive G) (hs : Gap.Adaptive.SimpleStars G)
+  (hc : Gap.Adaptive.Peripheral.ThreeConnected G) (hn : G.NoBridge) (b : G.Edge) :
+  have x := (G, ↑b);
+  have S := (Poly.Kernel.first x).toFinset;
+  have T := (Poly.Kernel.second x).toFinset;
+  have p := Poly.Kernel.distribution x;
+  Poly.Matching.Graph.LeafSpec G p ∧
+    Gap.Adaptive.Peripheral.RimAt G (G.ends b).1 S ∧
+      (G.ends b).2 ∉ S ∧
+        ((Poly.Kernel.single x = true ∧ ¬∃ U, Disjoint S U ∧ (G.ends b).2 ∈ U ∧ Gap.Adaptive.InducedRim G U) ∨
+          Poly.Kernel.single x = false ∧
+            Disjoint S T ∧ Gap.Adaptive.Peripheral.RimAt G (G.ends b).2 T ∧ Poly.Kernel.StrongRow G b S T p)
+'Poly.Kernel.distribution_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Kernel.internal_estimate {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] {G : SimpleGraph V}
+  {J : GraphicTSP.MGraph} {φ : E → J.Edge} {active : J.Edge → Prop} {t : V} {N : Gap.Adaptive.Network G J active φ}
+  (b : J.Edge) (B : N.Ends t (J.ends b).1 (J.ends b).2) (h : Gap.Adaptive.Primitive J) (hs : Gap.Adaptive.SimpleStars J)
+  (hc : Gap.Adaptive.Peripheral.ThreeConnected J) (hn : J.NoBridge) :
+  let z := (J.ends b).1;
+  let c := (J.ends b).2;
+  have p := Poly.Kernel.distribution (J, ↑b);
+  ∃ S T,
+    ∃ (A : Gap.Adaptive.Peripheral.Zones J b z c S T),
+      ∃ P K,
+        Poly.Kernel.Estimate (Gap.Adaptive.Network.variations B A P K) (Poly.Kernel.weight p) (Poly.Kernel.singles J p)
+'Poly.Kernel.internal_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Kernel.kernel_profit {G : GraphicTSP.MGraph} (h : Gap.Adaptive.Primitive G) (hs : Gap.Adaptive.SimpleStars G)
+  (hc : Gap.Adaptive.Peripheral.ThreeConnected G) (hn : G.NoBridge) (b : G.Edge) :
+  2 ≤ Poly.Coupling.potential G.card (Poly.Coupling.Source.factors (G, ↑b)) (Poly.Coupling.Source.cycles G)
+'Poly.Kernel.kernel_profit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.tree_time : Turing.MultiTapeTM.ComputableInPolyTime Poly.Cut.tree GraphicTSP.encMGraph Poly.Cut.tapeCode
+'Poly.Cut.tree_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.tree_spec {G : GraphicTSP.MGraph} (hw : G.WF) (hc : G.IsCubic) (hb : G.IsBridgeless) (hn : 2 ≤ G.card) :
+  Poly.Cut.Complete G (Poly.Cut.tree G) ∧ List.length (Poly.Cut.tree G) ≤ 2 * G.card
+'Poly.Cut.tree_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.evaluate_machine :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encMGraph (Poly.Coupling.Machine.encLaw Poly.Coupling.Stack.Bits.E)
+    Poly.Coupling.Source.evaluate
+'Poly.Coupling.Source.evaluate_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.factors_spec {G : GraphicTSP.MGraph} (hw : G.WF) (hc : G.IsCubic) (hb : G.IsBridgeless) (hn : 2 ≤ G.card) :
+  Poly.Coupling.Stack.Bits.BitLaw (Poly.Coupling.Source.evaluate G) G.edges.length ∧
+    (∀ z ∈ (Poly.Coupling.Source.evaluate G).cells, Poly.Cut.DegreeTwo G z.value) ∧
+      List.length (Poly.Coupling.Source.evaluate G).cells ≤
+          Poly.Coupling.Stack.Bits.leafRows (Poly.Coupling.Source.render (Poly.Coupling.Source.program G)) ∧
+        2 * ↑(Poly.Cut.largeCount (Poly.Cut.tree G)) ≤
+          Poly.Coupling.potential G.card (Poly.Coupling.Source.evaluate G) (Poly.Coupling.Source.cycles G)
+'Poly.Cut.factors_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.support {G : GraphicTSP.MGraph} (h : Poly.Cut.Kernel G) :
+  List.length (Poly.Coupling.Source.evaluate G).cells ≤ max 3 (4 * G.card - 8)
+'Poly.Cut.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.simple_credit {G : GraphicTSP.MGraph} (h : Poly.Cut.Kernel G) (hs : G.IsSimple) (hn : 4 ≤ G.card) :
+  2 ≤ Poly.Coupling.potential G.card (Poly.Coupling.Source.evaluate G) (Poly.Coupling.Source.cycles G)
+'Poly.Cut.simple_credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.computeTwo_result {V : Type} [Fintype V] [DecidableEq V] {G J : GraphicTSP.MGraph} {s : ℕ}
+  {X : Finset ℕ} {ix : List ℕ} {j : ℕ} {d : Fin s → ℕ} {T : Bool → ℕ → ℕ} (hG : G.WF) (hc : G.IsConnected)
+  (hn : 1 ≤ G.card) (hJ : Poly.Cut.Kernel J) (hb : Poly.Cut.Block J X) (hi : ∀ k ∈ ix, k < J.edges.length)
+  (hj : j < J.edges.length) (hd : ∀ (i : Fin s), d i < ix.length)
+  (h :
+    ∀ (z : List Bool),
+      z.length = J.edges.length →
+        Poly.Coupling.Source.Regular J z →
+          have x := Poly.Coupling.Stack.Bits.pack Poly.Coupling.Stack.Bits.bit ix j z;
+          ∃ r, Poly.Coupling.Source.FrontTwo J z r x.1 (T x.1)) :
+  ∃ a b,
+    Poly.Coupling.Source.computeTwo ((G, J), ix, j) = some (a, b) ∧
+      a.1 = false ∧
+        b.1 = true ∧
+          Poly.Coupling.Physical.Accept G T a ∧
+            Poly.Coupling.Physical.Accept G T b ∧ a.2.sum + 2 * b.2.sum + 6 ≤ 4 * G.card
+'Poly.Coupling.Source.computeTwo_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.computeThree_result {V : Type} [Fintype V] [DecidableEq V] {G J : GraphicTSP.MGraph} {s : ℕ}
+  {X : Finset ℕ} {ix : List ℕ} {j : ℕ × ℕ} {k : ℕ} {d : Fin s → ℕ} {T : Fin 3 → ℕ → ℕ} (hG : G.WF) (hc : G.IsConnected)
+  (hn : 1 ≤ G.card) (hJ : Poly.Cut.Kernel J) (hb : Poly.Cut.Block J X) (hi : ∀ k ∈ ix, k < J.edges.length)
+  (hj : j.1 < J.edges.length ∧ j.2 < J.edges.length ∧ k < J.edges.length)
+  (ho :
+    ∀ (z : List Bool),
+      z.length = J.edges.length →
+        Poly.Coupling.Source.Regular J z →
+          Poly.Coupling.Stack.Bits.read [j.1, j.2, k] z =
+            Poly.Coupling.Stack.Bits.pairBits (Poly.Coupling.Stack.Bits.omission j z))
+  (hd : ∀ (i : Fin s), d i < ix.length)
+  (h :
+    ∀ (z : List Bool),
+      z.length = J.edges.length →
+        Poly.Coupling.Source.Regular J z →
+          have x := Poly.Coupling.Stack.Bits.pack Poly.Coupling.Stack.Bits.omission ix j z;
+          ∃ r, Poly.Coupling.Source.FrontThree J z r (T x.1)) :
+  ∃ a b c,
+    Poly.Coupling.Source.computeThree ((G, J), ix, j) = some (a, b, c) ∧
+      a.1 = 0 ∧
+        b.1 = 1 ∧
+          c.1 = 2 ∧
+            Poly.Coupling.Physical.Accept G T a ∧
+              Poly.Coupling.Physical.Accept G T b ∧
+                Poly.Coupling.Physical.Accept G T c ∧ a.2.sum + b.2.sum + c.2.sum + 6 ≤ 4 * G.card
+'Poly.Coupling.Source.computeThree_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.duo_machine :
+  GraphicTSP.RunsInPolyTime Poly.Coupling.Source.encDuo Poly.Coupling.Physical.encDummy Poly.Coupling.Source.duo
+'Poly.Coupling.Source.duo_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.duo_spec {G : GraphicTSP.MGraph} {p q : ℕ} {X : Finset ℕ} (hw : G.WF) (hc : G.IsConnected)
+  (h : Poly.Cut.Kernel (Poly.Coupling.Source.addEdge G p q))
+  (hb : Poly.Cut.Block (Poly.Coupling.Source.addEdge G p q) X) :
+  ∃ a b,
+    Poly.Coupling.Source.duo (G, p, q) = some (a, b) ∧
+      a.1 = false ∧
+        b.1 = true ∧
+          Poly.Coupling.Physical.Accept G (fun i => Poly.Coupling.Physical.terminals i p q) a ∧
+            Poly.Coupling.Physical.Accept G (fun i => Poly.Coupling.Physical.terminals i p q) b ∧
+              a.2.sum + 2 * b.2.sum + 6 ≤ 4 * G.card
+'Poly.Coupling.Source.duo_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.trio_machine :
+  GraphicTSP.RunsInPolyTime Poly.Coupling.Source.encTrio
+    (Poly.Coupling.Physical.encHub Poly.Coupling.Stack.Bits.encThree) Poly.Coupling.Source.trio
+'Poly.Coupling.Source.trio_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.trio_spec {G : GraphicTSP.MGraph} {p q r v : ℕ} {X : Finset ℕ} (hw : G.WF) (hc : G.IsConnected)
+  (h : Poly.Cut.Kernel (Poly.Coupling.Source.star G v p q r))
+  (hb : Poly.Cut.Block (Poly.Coupling.Source.star G v p q r) X) :
+  ∃ a b c,
+    Poly.Coupling.Source.trio (G, (v, p), q, r) = some (a, b, c) ∧
+      a.1 = 0 ∧
+        b.1 = 1 ∧
+          c.1 = 2 ∧
+            Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q r) a ∧
+              Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q r) b ∧
+                Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q r) c ∧
+                  a.2.sum + b.2.sum + c.2.sum + 6 ≤ 4 * G.card
+'Poly.Coupling.Source.trio_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.splice_ok {G : GraphicTSP.MGraph} {x y : List Bool} {S : Poly.Cut.Ids} (h : Poly.Cut.Kernel G)
+  (hs : Poly.Cut.Split G S) (hx : Poly.Coupling.Source.Regular (Poly.Cut.child G S true) x)
+  (hy : Poly.Coupling.Source.Regular (Poly.Cut.child G S false) y)
+  (he : Poly.Coupling.Stack.Bits.read (Poly.Cut.wire G S).1.2 x = Poly.Coupling.Stack.Bits.read (Poly.Cut.wire G S).2 y)
+  (hl : x.length = (Poly.Cut.child G S true).edges.length) :
+  have z := (Poly.Coupling.Stack.Bits.op (Poly.Cut.wire G S)).splice (x, y);
+  Poly.Coupling.Source.Regular G z ∧
+    (Poly.Coupling.Source.cycles G z +
+        if Poly.Cut.pair G S = true then if Poly.Coupling.Stack.Bits.bit 0 x = true then 1 else 0 else 1) =
+      Poly.Coupling.Source.cycles (Poly.Cut.child G S true) x + Poly.Coupling.Source.cycles (Poly.Cut.child G S false) y
+'Poly.Coupling.Source.splice_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.hub_ok {G : GraphicTSP.MGraph} {S : Poly.Cut.Ids} {b : Bool} {x : List Bool}
+  (h : Poly.Cut.Kernel G) (hs : Poly.Cut.Split G S) (hn : ¬Poly.Cut.pair G S = true)
+  (hx : Poly.Coupling.Source.Regular (Poly.Cut.child G S b) x) :
+  Poly.Coupling.Stack.Bits.read (List.range (Poly.Cut.front G S)) x =
+    Poly.Coupling.Stack.Bits.pairBits (Poly.Coupling.Stack.Bits.omission (0, 1) x)
+'Poly.Coupling.Source.hub_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Prune.prune_machine :
+  GraphicTSP.RunsInPolyTime Poly.Prune.EIn (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary) Poly.Prune.prune
+'Poly.Prune.prune_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Prune.realizes {V R : Type} {T : Gap.Links.Tests V ℕ R} {L : Gap.Links.Ends V ℕ} {rs : Poly.Prune.Rows}
+  (xs : List ℕ) (hr : Poly.Prune.Represents rs T L) (hs : T.meets L xs.toFinset) :
+  ∃ c, c.chosen = (Poly.Prune.prune (rs, xs)).toFinset
+'Poly.Prune.realizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Circle.realize_machine :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encBoolList (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary)
+    Poly.Circle.realize
+'Poly.Circle.realize_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Circle.correct {q : ℕ} (B : Fin q → Bool) (hq : 4 ≤ q) :
+  have m := Poly.Circle.mult (List.ofFn B);
+  Gap.Circle.Connected m ∧
+    Gap.Circle.Matches B m ∧ Gap.length (Gap.Circle.physical m) ≤ ↑q + (1 - 4 / ↑q) * ↑(Gap.Circle.zeros B).card
+'Poly.Circle.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Spare.pick_machine : GraphicTSP.RunsInPolyTime Poly.Spare.encJob GraphicTSP.encBoolList Poly.Spare.pick
+'Poly.Spare.pick_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Spare.correct {G : GraphicTSP.MGraph} {b : G.Edge} {z c : ℕ} {s t : List ℕ} (h : Gap.Adaptive.Primitive G)
+  (hs : Gap.Adaptive.SimpleStars G) (H : Gap.Adaptive.InducedRim G s.toFinset)
+  (K : Gap.Adaptive.InducedRim G t.toFinset) (hd : Disjoint s.toFinset t.toFinset) (hb : Gap.Adaptive.Joins b z c)
+  (hz : z ∈ s.toFinset) (hc : c ∈ t.toFinset) :
+  have M := G.edgeSet (Poly.Spare.pick (G, ↑b, s, t));
+  GraphicTSP.Matching.IsPerfectMatching G M ∧
+    Gap.Adaptive.MixedBoundary s.toFinset b M ∧ Gap.Adaptive.MixedBoundary t.toFinset b M
+'Poly.Spare.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Charges.select_machine : GraphicTSP.RunsInPolyTime Poly.Charges.encIn GraphicTSP.encBoolList Poly.Charges.select
+'Poly.Charges.select_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Charges.select_spec {G : GraphicTSP.MGraph} {t : Poly.Charges.Table} (hw : G.WF) (hn : G.NoBridge) {D : List ℕ}
+  (hd : ∀ v ∈ D, G.deg v = 3) (hf : Poly.Charges.fits G t) :
+  have b := Poly.Charges.select (G, D, t);
+  G.EvenOn D (G.bits b) ∧ 3 * Poly.Charges.actual t b ≤ Poly.Charges.budget t
+'Poly.Charges.select_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.finish_machine : GraphicTSP.RunsInPolyTime Poly.encStage GraphicTSP.encVertexList Poly.finish
+'Poly.finish_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.finish_spec {n : ℕ} {G : SimpleGraph (Fin n)} (hn : 2 ≤ n) (hg : G.Connected) (ys : Poly.Menu) :
+  GraphicTSP.IsTourOutput G (Poly.finish (GraphicTSP.graphInput G, ys)) ∧
+    (Poly.finish (GraphicTSP.graphInput G, ys)).length ≤ 2 * (n - 1) ∧
+      ∀ l ∈ ys,
+        (GraphicTSP.ofSimpleGraph G).IsTour ((GraphicTSP.ofSimpleGraph G).mult l) →
+          (Poly.finish (GraphicTSP.graphInput G, ys)).length ≤ l.sum
+'Poly.finish_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ordered_exists {n : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected) :
+  ∃ ys, Poly.HasLaw G ys ∧ List.length ys = 1
+'Poly.ordered_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Family.mixed_blocks (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList
+      (Poly.Block.tour (Poly.Block.Family.routine k)) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          Poly.Block.Family.Mixed G k ∨ 3 * ↑n ≤ 2 * Gap.LP G + 1 →
+            GraphicTSP.IsTourOutput G (Poly.Block.tour (Poly.Block.Family.routine k) (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Block.tour (Poly.Block.Family.routine k) (GraphicTSP.graphInput G)).length ≤
+                ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Block.Family.mixed_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Matching.Graph.run_LP {G : GraphicTSP.MGraph} (hG : G.WF) (hd : 1 ≤ G.edges.length)
+  {x : Poly.Matching.Point G.Edge} (hx : Poly.Matching.Feasible (Poly.Matching.Graph.H hG) x) :
+  (Poly.Matching.Graph.run hG hd x).separated * (Poly.Matching.Cuts.pairs (Poly.Matching.Graph.vertices G)).length ≤
+    (G.edges.length + 1) * (2 * G.edges.length + 1) * (G.verts.length * G.verts.length)
+'Poly.Matching.Graph.run_LP' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.computeTwo_machine :
+  GraphicTSP.RunsInPolyTime (Poly.Coupling.Source.encInput Turing.MultiTapeTM.encUnary) Poly.Coupling.Physical.encDummy
+    Poly.Coupling.Source.computeTwo
+'Poly.Coupling.Source.computeTwo_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Coupling.Source.computeThree_machine :
+  GraphicTSP.RunsInPolyTime
+    (Poly.Coupling.Source.encInput (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encUnary))
+    (Poly.Coupling.Physical.encHub Poly.Coupling.Stack.Bits.encThree) Poly.Coupling.Source.computeThree
+'Poly.Coupling.Source.computeThree_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Family.onEdges_time :
+  Turing.MultiTapeTM.ComputableInPolyTime Poly.Block.Family.onEdges
+    (Turing.MultiTapeTM.encPair GraphicTSP.encMGraph (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary))
+    (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encUnary)
+'Poly.Block.Family.onEdges_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Family.onEdges_ok {H : GraphicTSP.MGraph} {s : List ℕ} (hh : H.IsSimple)
+  (hs : s.Sublist (List.range H.edges.length)) (hn : 4 ≤ H.card) (hc : (H.sub H.verts s).IsCubic)
+  (hb : (H.sub H.verts s).IsBridgeless) :
+  H.IsTour (H.mult (Poly.Block.Family.onEdges (H, s))) ∧ 3 * (Poly.Block.Family.onEdges (H, s)).sum + 4 ≤ 4 * H.card
+'Poly.Block.Family.onEdges_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Matrix.list_reduction {f : Poly.Block.Matrix.Enumerate}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Block.Matrix.encTables)
+  (h : Poly.Block.Matrix.MeanValid f) : Poly.Solves (Poly.Block.tour (Poly.Block.Matrix.select f))
+'Poly.Block.Matrix.list_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Pieces.piece_reduction {f : Poly.Block.Pieces.Generate}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Block.Pieces.encBatch)
+  (h : Poly.Block.Pieces.ValidRows f) :
+  Poly.Solves (Poly.Block.tour (Poly.Block.Matrix.select (Poly.Block.Pieces.build f)))
+'Poly.Block.Pieces.piece_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Block.Pieces.sum_budget {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} (r : C.Piece) (S : Finset C.Piece)
+  (hr : r ∉ S) (price : C.Piece → ℝ) (hs : ∑ k ∈ S, price k ≤ ∑ k ∈ S, Gap.Ear.Wiring.base k)
+  (ht : ∀ k ∉ S, price k ≤ Gap.Ear.Wiring.base k + 2 * ↑(C.allowance k) - if k = r then 4 else 0) :
+  ∑ k, price k ≤ 4 * (↑n - 1) + 2 * ↑C.defect
+'Poly.Block.Pieces.sum_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.support_solver (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Slim.solve k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          Poly.Slim.Supported G k ∨ 3 * ↑n ≤ 2 * Gap.LP G + 1 →
+            GraphicTSP.IsTourOutput G (Poly.Slim.solve k (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Slim.solve k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Slim.support_solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.subcubic_solver :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Slim.solve 0) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)) [inst : DecidableRel G.Adj],
+      4 ≤ n →
+        G.Connected →
+          G.maxDegree ≤ 3 →
+            GraphicTSP.IsTourOutput G (Poly.Slim.solve 0 (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Slim.solve 0 (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Slim.subcubic_solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.Near.solver (k e : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Slim.Near.walk k e) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          Poly.Slim.Near.Covered k e G →
+            GraphicTSP.IsTourOutput G (Poly.Slim.Near.walk k e (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Slim.Near.walk k e (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Slim.Near.solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.Fork.single_exception :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.fromMenu Poly.Slim.Fork.menu) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)) [inst : DecidableRel G.Adj],
+      4 ≤ n →
+        Gap.TwoConnected G →
+          ∀ (v : Fin n),
+            G.degree v = 4 →
+              (∀ (u : Fin n), u ≠ v → G.degree u = 3) →
+                GraphicTSP.IsTourOutput G (Poly.fromMenu Poly.Slim.Fork.menu (GraphicTSP.graphInput G)) ∧
+                  ↑(Poly.fromMenu Poly.Slim.Fork.menu (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Slim.Fork.single_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.Fork.mixed_solver (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList
+      (Poly.Block.tour (Poly.Slim.Fork.perBlock k)) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          Poly.Slim.Fork.Local G k ∨ 3 * ↑n ≤ 2 * Gap.LP G + 1 →
+            GraphicTSP.IsTourOutput G (Poly.Block.tour (Poly.Slim.Fork.perBlock k) (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Block.tour (Poly.Slim.Fork.perBlock k) (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Slim.Fork.mixed_solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Slim.simple {G : GraphicTSP.MGraph} {x : G.Edge → ℝ} (d : Poly.Slim.Data G x) (w : G.IsSimple)
+  (k : Poly.Cut.Kernel (Poly.Suppress.core G [])) (low : ∑ e, x e < ↑G.card + 1 / 2) :
+  (Poly.Suppress.core G []).IsSimple
+'Poly.Slim.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Support.spec {n : ℕ} {G : SimpleGraph (Fin n)} (hg : Gap.TwoConnected G) (hn : 4 ≤ n) :
+  have H := Poly.Support.graph (GraphicTSP.graphInput G);
+  H.verts = List.range n ∧
+    H.edges.Sublist (GraphicTSP.ofSimpleGraph G).edges ∧
+      H.IsSimple ∧ H.IsBridgeless ∧ ∃ x, Poly.Slim.Data H x ∧ ∑ e, x e = Gap.LP G
+'Poly.Support.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Support.graph_machine : GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encMGraph Poly.Support.graph
+'Poly.Support.graph_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Suppress.estimate {G : GraphicTSP.MGraph} (hw : G.WF) (hb : G.IsBridgeless) (hd : ∀ v ∈ G.verts, G.deg v ≤ 3)
+  (hn : 4 ≤ G.card) :
+  G.IsTour (G.mult (Poly.Suppress.best G)) ∧
+    3 * (Poly.Suppress.best G).sum + 2 ≤ 4 * G.card ∧
+      (((Poly.Suppress.core G []).IsSimple ∨ ¬∃ v ∈ G.verts, G.deg v = 3) →
+        3 * (Poly.Suppress.best G).sum + 4 ≤ 4 * G.card)
+'Poly.Suppress.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Suppress.cubic_core {G : GraphicTSP.MGraph} (hw : G.WF) (hb : G.IsBridgeless) (hd : ∀ v ∈ G.verts, G.deg v ≤ 3)
+  (hex : ∃ v ∈ G.verts, G.deg v = 3) : Poly.Cut.Kernel (Poly.Suppress.core G [])
+'Poly.Suppress.cubic_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Suppress.duo_computed {G : GraphicTSP.MGraph} {p q : ℕ} {X : Finset ℕ} (hG : G.WF) (hc : G.IsConnected)
+  (hJ : Poly.Cut.Kernel (Poly.Coupling.Source.addEdge (Poly.Suppress.core G [p, q]) p q))
+  (hb : Poly.Cut.Block (Poly.Coupling.Source.addEdge (Poly.Suppress.core G [p, q]) p q) X) :
+  ∃ a b,
+    Poly.Suppress.duo (G, p, q) = some (a, b) ∧
+      a.1 = false ∧
+        b.1 = true ∧
+          Poly.Coupling.Physical.Accept G (fun i => Poly.Coupling.Physical.terminals i p q) a ∧
+            Poly.Coupling.Physical.Accept G (fun i => Poly.Coupling.Physical.terminals i p q) b ∧
+              a.2.sum + 2 * b.2.sum + 6 ≤ 4 * G.card
+'Poly.Suppress.duo_computed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Suppress.three_computed {G : GraphicTSP.MGraph} {p q t : ℕ} {X : Finset ℕ} (hG : G.WF) (hc : G.IsConnected)
+  (hJ : Poly.Cut.Kernel (Poly.Coupling.Source.star (Poly.Suppress.core G [p, q, t]) (Poly.Suppress.fresh G) p q t))
+  (hb : Poly.Cut.Block (Poly.Coupling.Source.star (Poly.Suppress.core G [p, q, t]) (Poly.Suppress.fresh G) p q t) X) :
+  ∃ a b c,
+    Poly.Suppress.three (G, p, q, t) = some (a, b, c) ∧
+      a.1 = 0 ∧
+        b.1 = 1 ∧
+          c.1 = 2 ∧
+            Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q t) a ∧
+              Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q t) b ∧
+                Poly.Coupling.Physical.Accept G (Poly.Coupling.Source.trioT p q t) c ∧
+                  a.2.sum + b.2.sum + c.2.sum + 6 ≤ 4 * G.card
+'Poly.Suppress.three_computed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.spec {G : GraphicTSP.MGraph} (hg : G.WF) (hn : G.NoBridge) : Poly.Outer.Spec G (Poly.Outer.law G)
+'Poly.Outer.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.machine :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encMGraph (Poly.Coupling.Machine.encLaw Poly.Coupling.Stack.Bits.E)
+    Poly.Outer.law
+'Poly.Outer.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.joint_machine :
+  GraphicTSP.RunsInPolyTime Poly.Outer.encInput (Poly.Coupling.Machine.encLaw Poly.Coupling.Stack.Bits.E)
+    Poly.Outer.joint
+'Poly.Outer.joint_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.Requests.bundle {V F : Type} [Fintype V] [DecidableEq V] [Fintype F] [DecidableEq F] {a b : F → V}
+  {G : GraphicTSP.MGraph} {R : Poly.Outer.Table} {d : Poly.Outer.Encoding a b G} {P : V → Finset F}
+  (h : Poly.Outer.Requests d R P) (hl : ∀ (e : F), a e ≠ b e) (hs : Gap.Missing.Bundle P a b)
+  (hb : Gap.Labelled.noBridge a b) : Poly.Outer.Bundled d P (Poly.Outer.joint (G, R))
+'Poly.Outer.Requests.bundle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.omitted {G : GraphicTSP.MGraph} {v : ℕ} {p : Poly.Coupling.Law Poly.Coupling.Stack.Bits.Vector}
+  (h : Poly.Outer.Spec G p) (hd : G.deg v = 3) (i : Fin 3) : p.prob (Poly.Outer.missing G v) i = 1 / 3
+'Poly.Outer.omitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.Direct.script_solve {f : Poly.Block.Matrix.Instance → List Poly.Outer.Direct.Script}
+  (hf :
+    Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Outer.Direct.encScript))
+  (h : Poly.Outer.Direct.Presents f) :
+  Poly.Solves
+    (Poly.Block.tour
+      (Poly.Block.Matrix.select (Poly.Repair.solver (Poly.Outer.Direct.choices (Poly.Outer.Direct.plans f)))))
+'Poly.Outer.Direct.script_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.Direct.protected_system {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {z : Poly.Outer.Input}
+  (X : Gap.Ear.Wiring C.packing G) (w : Poly.Outer.Encoding X.a X.b z.1) (P : Fin n → Finset X.Wire) (v : Fin n)
+  (hw : ∀ (i : Fin n), w.name i = ↑i) (hq : Poly.Outer.Requests w z.2 P) (hb : Gap.Missing.Bundle P X.a X.b)
+  (ho : ∀ (k : Gap.Contraction.Member C.packing), X.Down k)
+  (hc :
+    ∀ (k : C.Piece),
+      (∃ i, Gap.Contraction.fiber k = {i}) ∨
+        (∀ i ∈ Gap.Contraction.fiber k, (X.insideAt k i).card = 2) ∧ 4 ≤ (Gap.Contraction.fiber k).card)
+  (he : ∀ (k : C.Piece), X.outs k = ∅ ↔ v ∈ Gap.Contraction.fiber k)
+  (hp :
+    ∀ (k : Gap.Contraction.Member C.packing),
+      (X.outs k).card ≤ 1 ∨ (X.outs k).card = 2 ∧ Poly.Outer.Direct.Held X P k) :
+  Poly.Outer.Direct.Simple C z
+'Poly.Outer.Direct.protected_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Outer.Direct.simple_solve {f : Poly.Block.Matrix.Instance → List Poly.Outer.Input}
+  (hf :
+    Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Outer.encInput))
+  (h : Poly.Outer.Direct.ListsSimple f) :
+  Poly.Solves
+    (Poly.Block.tour
+      (Poly.Block.Matrix.select
+        (Poly.Repair.solver (Poly.Outer.Direct.choices (Poly.Outer.Direct.plans (Poly.Outer.Direct.expand f))))))
+'Poly.Outer.Direct.simple_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Repair.reduction {f : Poly.Repair.Generator}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Repair.encMasks)
+  (h : Poly.Repair.Supplies f) : Poly.Solves (Poly.Block.tour (Poly.Block.Matrix.select (Poly.Repair.solver f)))
+'Poly.Repair.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Repair.optimal {H : GraphicTSP.MGraph} {m : H.Edge → ℕ} {F : List Bool} (hw : H.WF) (hc : H.IsConnected)
+  (hn : 1 ≤ H.card) (he : H.bits F = H.oddPart m) (ht : H.IsTour m) :
+  H.IsTour (H.mult (H.tourOfCover F)) ∧
+    H.oddPart (H.mult (H.tourOfCover F)) = H.bits F ∧
+      ∀ (t : H.Edge → ℕ), H.IsTour t → H.oddPart t = H.bits F → (H.tourOfCover F).sum ≤ H.size t
+'Poly.Repair.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.run_machine : GraphicTSP.RunsInPolyTime Poly.Layout.ES Poly.Layout.EX Poly.Layout.run
+'Poly.Layout.run_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.run_spec {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {s : List ℕ}
+  {o x : C.Piece} (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : s ⊆ Poly.Layout.pieces d) (hx : Poly.Layout.name d C x ∈ s) (ho : Poly.Layout.name d C o ∉ s)
+  (hp : Gap.Ear.Prior C.exterior (Poly.Layout.partSet d C s) Finset.univ)
+  (hr : Gap.Ear.Layer.Parents C.exterior (Gap.Contraction.prescribed C.packing) (Poly.Layout.partSet d C s)) :
+  Poly.Layout.Prepared d C o x s
+    (Poly.Layout.run ((GraphicTSP.graphInput G, d), Poly.Layout.name d C o, Poly.Layout.name d C x, s))
+'Poly.Layout.run_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.stage_spec {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {s : List ℕ}
+  {o x : C.Piece} (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : s ⊆ Poly.Layout.pieces d) (hx : Poly.Layout.name d C x ∈ s) (ho : Poly.Layout.name d C o ∉ s) :
+  Poly.Layout.Framed d C o x s
+    (Poly.Layout.stage ((GraphicTSP.graphInput G, d), Poly.Layout.name d C o, Poly.Layout.name d C x, s))
+'Poly.Layout.stage_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Bipolar.machine :
+  GraphicTSP.RunsInPolyTime Poly.Bipolar.ED
+    (Turing.MultiTapeTM.encList (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encUnary))
+    Poly.Bipolar.number
+'Poly.Bipolar.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Bipolar.bipolar {V : Type} [Fintype V] [DecidableEq V] {H : SimpleGraph V} {I : V → ℕ} {s t : V}
+  {A : Poly.Trim.Rows} {vs : List ℕ} (f : Poly.Layout.Read I vs A H) (h : Gap.TwoConnected H) (hc : H.Connected)
+  (hne : s ≠ t) :
+  have p := ((A, I t, I s), vs);
+  have r := fun v => Poly.Bipolar.rank p (I v);
+  (∀ (v : V), (I v, r v) ∈ Poly.Bipolar.number p) ∧
+    Function.Injective r ∧
+      (∀ (v : V), v ≠ t → ∃ u, H.Adj v u ∧ r u < r v) ∧ ∀ (v : V), v ≠ s → ∃ u, H.Adj v u ∧ r v < r u
+'Poly.Bipolar.bipolar' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Pathway.machine :
+  GraphicTSP.RunsInPolyTime (Turing.MultiTapeTM.encPair Poly.Pathway.EPath Poly.Layout.ET) Poly.Layout.ET fun t =>
+    Poly.Pathway.extend t.1 t.2
+'Poly.Pathway.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Pathway.Model.allowed {V E : Type} [DecidableEq V] {L : Gap.Links.Ends V E} {e : E} [Fintype V] [Fintype E]
+  [DecidableEq E] {p : Poly.Pathway.Input} {I : V → ℕ} {J : E → Poly.Layout.Link} (m : Poly.Pathway.Model I J L e p)
+  {q : V} {allow : E → E → Prop} {r : Poly.Pathway.Turns} (h : Gap.Separation.Nonseparable L) (ha : q ≠ L.a e)
+  (hb : q ≠ L.b e) (hc : Gap.Separation.Allowed L q allow) (hr : Poly.Pathway.Catalog L J q allow r) :
+  have A := Poly.Pathway.setOfLinks J (Poly.Pathway.turn (p, I q, r));
+  e ∉ A ∧
+    Gap.Separation.Path L A (L.a e) (L.b e) ∧
+      ∃ d ∈ A, ∃ k ∈ A, d ≠ k ∧ (L.a d = q ∨ L.b d = q) ∧ (L.a k = q ∨ L.b k = q) ∧ allow d k
+'Poly.Pathway.Model.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.route_spec {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {s : List ℕ}
+  {o x : C.Piece} {l : Poly.Layout.Table} (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G)
+  (hn : 3 ≤ Fintype.card (Fin n)) (hs : s ⊆ Poly.Layout.pieces d) (hx : Poly.Layout.name d C x ∈ s)
+  (ho : Poly.Layout.name d C o ∉ s) :
+  have p := ((GraphicTSP.graphInput G, d), Poly.Layout.name d C o, Poly.Layout.name d C x, s);
+  have f := Poly.Layout.stage p;
+  have L := Poly.Layout.split d C f.1 f.2.1;
+  have J := Poly.Layout.edgeCode d C f.1 f.2.1;
+  ∀ (q : Option (Option ↥(Poly.Layout.partSet d C f.2.1))),
+    q ≠ some none →
+      q ≠ none →
+        (Gap.Separation.Proper L q fun a => List.contains l (J a)) →
+          have A := Poly.Pathway.setOfLinks J (Poly.Layout.resolveTurn (p, Poly.Layout.point d C f.2.1 q, l));
+          none ∉ A ∧
+            Gap.Separation.Path L A (some none) none ∧
+              ∃ a ∈ A,
+                ∃ b ∈ A,
+                  a ≠ b ∧
+                    (L.a a = q ∨ L.b a = q) ∧ (L.a b = q ∨ L.b b = q) ∧ List.contains l (J a) ≠ List.contains l (J b)
+'Poly.Layout.route_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.request_machine :
+  GraphicTSP.RunsInPolyTime
+    (Turing.MultiTapeTM.encPair Poly.Layout.ES (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encUnary Poly.Layout.ET))
+    Poly.Layout.ET Poly.Layout.resolveTurn
+'Poly.Layout.request_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.engine_machine : GraphicTSP.RunsInPolyTime Poly.Layout.ES Poly.Layout.EOut Poly.Layout.engine
+'Poly.Layout.engine_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.engine_spec {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {s : List ℕ}
+  {o x : C.Piece} (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : s ⊆ Poly.Layout.pieces d) (hx : Poly.Layout.name d C x ∈ s) (ho : Poly.Layout.name d C o ∉ s)
+  (hp : Gap.Ear.Prior C.exterior (Poly.Layout.partSet d C s) Finset.univ)
+  (hr : Gap.Ear.Layer.Parents C.exterior (Gap.Contraction.prescribed C.packing) (Poly.Layout.partSet d C s)) :
+  Poly.Layout.Ready d C o x s
+    (Poly.Layout.engine ((GraphicTSP.graphInput G, d), Poly.Layout.name d C o, Poly.Layout.name d C x, s))
+'Poly.Layout.engine_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.first_machine :
+  GraphicTSP.RunsInPolyTime (Turing.MultiTapeTM.encPair Poly.Layout.EI Turing.MultiTapeTM.encUnary) Poly.Layout.EOut
+    Poly.Layout.first
+'Poly.Layout.first_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.first_spec {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (o : C.Piece)
+  (hne : ∃ x, x ≠ o) :
+  ∃ x,
+    x ≠ o ∧
+      Poly.Layout.Ready d C o x (Poly.Layout.avoid (Poly.Layout.pieces d) (Poly.Layout.name d C o))
+        (Poly.Layout.first ((GraphicTSP.graphInput G, d), Poly.Layout.name d C o))
+'Poly.Layout.first_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Ballot.elect_machine :
+  GraphicTSP.RunsInPolyTime Poly.Layout.Ballot.EQ Poly.Layout.Ballot.EO Poly.Layout.Ballot.elect
+'Poly.Layout.Ballot.elect_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Ballot.guard_cut {V E R : Type} {L : Gap.Links.Ends V E} {I : V → ℕ} {K : Type} (B : Gap.Links.Tree V)
+  (s : V → K) (base : R → V) (kind : R → Gap.Links.Kind K) (r : R) (a : Poly.Layout.Ballot.Cut)
+  (hin : ∀ (x : V), I x ∈ a.1 ↔ x ∈ B.shore s (base r) (kind r))
+  (hout : ∀ (y : V), I y ∈ a.2 ↔ y ∉ B.shore s (base r) (kind r) ∧ (kind r = Gap.Links.Kind.leaf ∨ y ≠ base r)) :
+  Poly.Layout.Ballot.Represents I (B.tests s (B.mark s L) base kind) L r a
+'Poly.Layout.Ballot.guard_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Ballot.Fits.chosen {V E R : Type} {T : Gap.Links.Tests V E R} {L : Gap.Links.Ends V E}
+  {I : E → Poly.Layout.Pair} {p : Poly.Layout.Ballot.Roster} [Fintype E] (h : Poly.Layout.Ballot.Fits I T L p)
+  (hall : ∀ (r : R), ∃ e, T.covers L r e) :
+  ∃ C,
+    (∀ (e : E), e ∈ C.chosen ↔ I e ∈ Poly.Layout.Ballot.winners p) ∧
+      (∀ (e : ↥C.chosen),
+          C.tail e = Poly.Layout.Ballot.tail L (↑e) (Poly.Layout.Ballot.forwards p (I ↑e)) ∧
+            C.head e = Poly.Layout.Ballot.head L (↑e) (Poly.Layout.Ballot.forwards p (I ↑e))) ∧
+        ∀ (q : Poly.Layout.Pair × Bool),
+          q ∈ Poly.Layout.Ballot.vote p ↔ ∃ e, (I ↑e, Poly.Layout.Ballot.forwards p (I ↑e)) = q
+'Poly.Layout.Ballot.Fits.chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Residual.reduction {k : ℕ} {f : Poly.Repair.Generator}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Repair.encMasks)
+  (h : Poly.Residual.Remaining k f) : Poly.Solves (Poly.Block.tour (Poly.Block.Matrix.select (Poly.Residual.both k f)))
+'Poly.Residual.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Residual.scripts {k : ℕ} {f : Poly.Block.Matrix.Instance → List Poly.Outer.Direct.Script}
+  (hf :
+    Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Outer.Direct.encScript))
+  (h : Poly.Residual.Uncovered k f) :
+  Poly.Solves
+    (Poly.Block.tour
+      (Poly.Block.Matrix.select (Poly.Residual.both k (Poly.Outer.Direct.choices (Poly.Outer.Direct.plans f)))))
+'Poly.Residual.scripts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.generator_time :
+  Turing.MultiTapeTM.ComputableInPolyTime Poly.PackingMasks.generator Poly.Block.Matrix.encInstance Poly.Repair.encMasks
+'Poly.PackingMasks.generator_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.bounds {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hg : Gap.TwoConnected G) (hn : 4 ≤ n) (hd : Poly.Trim.Recorded d C) (h : Poly.PackingMasks.Good C d) :
+  Poly.Repair.Bounds C (Poly.PackingMasks.generator (GraphicTSP.graphInput G, d))
+'Poly.PackingMasks.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.exact_cost {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hc : G.Connected) (hn : 2 ≤ n) (hd : Poly.Trim.Recorded d C) :
+  (Poly.PackingMasks.candidate (GraphicTSP.graphInput G, d)).sum + 2 =
+    n + (2 * Poly.PackingMasks.cycles G d + Poly.PackingMasks.isolated G d)
+'Poly.PackingMasks.exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Residual.masks {k : ℕ} {f : Poly.Repair.Generator}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Repair.encMasks)
+  (h : Poly.Residual.Needs k f) :
+  Poly.Solves (Poly.Block.tour (Poly.Block.Matrix.select (Poly.Residual.both k (Poly.Residual.addRings f))))
+'Poly.Residual.masks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Residual.masked_scripts {k : ℕ} {f : Poly.Block.Matrix.Instance → List Poly.Outer.Direct.Script}
+  (hf :
+    Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Outer.Direct.encScript))
+  (h : Poly.Residual.NeedsScripts k f) :
+  Poly.Solves
+    (Poly.Block.tour
+      (Poly.Block.Matrix.select
+        (Poly.Residual.both k (Poly.Residual.addRings (Poly.Outer.Direct.choices (Poly.Outer.Direct.plans f))))))
+'Poly.Residual.masked_scripts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Residual.mixed_solver {f : Poly.Repair.Generator} (k : ℕ)
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Repair.encMasks) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Residual.solve k f) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          3 * ↑n ≤ 2 * Gap.LP G + 1 ∨ Poly.Residual.Mixed k f G →
+            GraphicTSP.IsTourOutput G (Poly.Residual.solve k f (GraphicTSP.graphInput G)) ∧
+              ↑(Poly.Residual.solve k f (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Residual.mixed_solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.bounds_of_representatives {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hg : Gap.TwoConnected G) (hn : 4 ≤ n) (hd : Poly.Trim.Recorded d C) (U T : Finset (Fin n))
+  (hu : ∀ (i : Fin n), ¬C.Corner i → Gap.Contraction.Plain (Gap.Contraction.part C.units i) → i ∈ U)
+  (ht :
+    ∀ (i : Fin n),
+      C.Corner i ∨ ¬Gap.Contraction.Plain (Gap.Contraction.part C.units i) →
+        ∃ j ∈ T, (Poly.PackingMasks.rings C).Reachable i j)
+  (h : 6 * T.card + 3 * U.card ≤ n + 2 + 2 * C.defect) :
+  Poly.Repair.Bounds C (Poly.PackingMasks.generator (GraphicTSP.graphInput G, d))
+'Poly.PackingMasks.bounds_of_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.test_machine :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput Turing.MultiTapeTM.encBool Poly.PackingMasks.test
+'Poly.PackingMasks.test_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.solve_machine :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList Poly.PackingMasks.solve
+'Poly.PackingMasks.solve_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.spec {n : ℕ} {G : SimpleGraph (Fin n)} (hg : Gap.TwoConnected G) (hn : 4 ≤ n) :
+  GraphicTSP.IsTourOutput G (Poly.PackingMasks.solve (GraphicTSP.graphInput G)) ∧
+    (Poly.PackingMasks.test (GraphicTSP.graphInput G) = true →
+      ↑(Poly.PackingMasks.solve (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.PackingMasks.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PackingMasks.rejected {n : ℕ} {G : SimpleGraph (Fin n)} (hg : Gap.TwoConnected G) (hn : 4 ≤ n)
+  (hh : Poly.PackingMasks.test (GraphicTSP.graphInput G) = false) :
+  have d := Poly.Trim.coverData (GraphicTSP.graphInput G);
+  ∃ C,
+    Poly.Trim.Recorded d C ∧
+      ↑C.defect ≤ 2 * (Gap.LP G - ↑n) ∧
+        n + 2 + 2 * C.defect < 6 * Poly.PackingMasks.cycles G d + 3 * Poly.PackingMasks.isolated G d
+'Poly.PackingMasks.rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Result.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Result.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Result.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Result.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.Result.WorksOn k G →
+                ↑(Poly.Result.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.Result.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Result.subcubic {n : ℕ} {G : SimpleGraph (Fin n)} (k : ℕ) [DecidableRel G.Adj] (hn : 4 ≤ n) (hc : G.Connected)
+  (hd : G.maxDegree ≤ 3) :
+  GraphicTSP.IsTourOutput G (Poly.Result.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Result.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Result.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Result.complete {k : ℕ} {f : Poly.Repair.Generator}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance Poly.Repair.encMasks)
+  (h : Poly.Result.Missing k f) : Poly.Solves (Poly.Residual.solve k (Poly.Residual.addRings f))
+'Poly.Result.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.machine :
+  GraphicTSP.RunsInPolyTime (Turing.MultiTapeTM.encPair Poly.Program.EB Poly.Program.ECode) Poly.Program.EB
+    Poly.Program.applyCode
+'Poly.Program.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.gate (x : List Bool) (a : List Poly.Program.Gate) (i j : ℕ) :
+  have y := Poly.Program.wire (x, a);
+  Poly.Program.wire (x, a ++ [(i, j)]) = y ++ [!(y.getD i false && y.getD j false)]
+'Poly.Program.gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.size (x : List Bool) (a : List Poly.Program.Gate) : (Poly.Program.wire (x, a)).length = x.length + a.length
+'Poly.Program.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.Valid.chosen {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {p : Poly.Program.Plan}
+  (h : Poly.Program.Valid C p) :
+  ∃ q, Poly.Program.Price G (Poly.Program.execute p) q ∧ 3 * q + 4 ≤ 4 * ↑n + 2 * ↑C.defect
+'Poly.Program.Valid.chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.Price.bounds {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {ys : Poly.Repair.Masks} {F : List Bool}
+  {q : ℝ} (h : Poly.Program.Price G F q) (hc : G.Connected) (hn : 2 ≤ n) (hm : F ∈ ys)
+  (hq : 3 * q + 4 ≤ 4 * ↑n + 2 * ↑C.defect) : Poly.Repair.Bounds C ys
+'Poly.Program.Price.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.reduction {k : ℕ} {b : Poly.Program.Builder}
+  (ht :
+    Turing.MultiTapeTM.ComputableInPolyTime b Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Program.EP))
+  (h : Poly.Program.Good k b) : Poly.Solves (Poly.Residual.solve k (Poly.Residual.addRings (Poly.Program.generate b)))
+'Poly.Program.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.Lists.rows_machine :
+  GraphicTSP.RunsInPolyTime Poly.Program.Lists.ET Poly.Repair.encMasks Poly.Program.Lists.rows
+'Poly.Program.Lists.rows_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.Lists.Rated.bounds {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {z : Poly.Program.Lists.Task}
+  (h : Poly.Program.Lists.Rated C z) (hc : G.Connected) (hn : 2 ≤ n) : Poly.Repair.Bounds C (Poly.Program.Lists.rows z)
+'Poly.Program.Lists.Rated.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Program.Lists.reduction {k : ℕ} {f : Poly.Program.Lists.Make}
+  (hf :
+    Turing.MultiTapeTM.ComputableInPolyTime f Poly.Block.Matrix.encInstance
+      (Turing.MultiTapeTM.encList Poly.Program.Lists.ET))
+  (h : Poly.Program.Lists.Provides k f) :
+  Poly.Solves (Poly.Residual.solve k (Poly.Residual.addRings (Poly.Program.Lists.outputs f)))
+'Poly.Program.Lists.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.trial_count {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) : (Gap.Slots.neigh F p ×ˢ Gap.Slots.neigh F a).card = 4
+'Poly.Red.trial_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.menu {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) : Poly.Red.Easy G F p a ∨ Poly.Red.Easy G F a p ∨ Poly.Red.Shape G F p a
+'Poly.Red.menu' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.after_rejection {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) (hp : ¬Poly.Red.Easy G F p a) (ha : ¬Poly.Red.Easy G F a p) :
+  ∃ m n, Gap.Tour G m ∧ Gap.OpenTour G p a n ∧ Gap.length m + 2 * Gap.length n ≤ 4 * ↑(Fintype.card V) - 7
+'Poly.Red.after_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Cut.bipartite {G : GraphicTSP.MGraph} (h : Poly.Cut.Kernel G) (hn : ¬∃ X, Poly.Cut.Block G X) :
+  ∃ f, Gap.Adaptive.Policy.Coloured G f
+'Poly.Cut.bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.trim_checked {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] {G H : SimpleGraph V} {p a x y : V}
+  (t : Gap.Adaptive.Trim G H p a x y) (hd : Gap.Subcubic G) (hne : p ≠ a)
+  (P : Gap.Source.Chains H (Gap.Source.Core H p a) E) (hn : ¬∃ X, Poly.Cut.Block P.closed.graph X) :
+  (∀ (b : V), p ≠ b → a ≠ b → ∃ S, p ∉ S ∧ a ∉ S ∧ b ∈ S ∧ Gap.Shore.d H S = 2) ∧ ∃ f, Gap.Adaptive.Darts H p a f
+'Poly.Red.trim_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.Adaptive.TwoRings.prism_of_tests {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V}
+  {C : Finset V} (h : Gap.Adaptive.TwoRings G p a C F) (hn : Gap.Adaptive.TwoRings.Stuck G F p a) :
+  ∃ x b y c P Q R,
+    Gap.Prism.Frame P Q R ∧
+      (P.support ++ Q.support ++ R.support).Nodup ∧
+        (∀ (i : V), i ∈ P.support ↔ (G \ F).Reachable p i) ∧
+          (∀ (i : V), i ∈ Q.support ↔ (G \ F).Reachable x i) ∧ ∀ (i : V), i ∈ R.support ↔ (G \ F).Reachable b i
+'Gap.Adaptive.TwoRings.prism_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.Source.Branch.unique_side {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {p c a x : V} {Y Z : Finset V}
+  (h : Gap.Source.Interior G p a) (u : Gap.Source.Branch G p a c x Y) (v : Gap.Source.Branch G p a c x Z) : Y = Z
+'Gap.Source.Branch.unique_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.Source.Components.dispatch {X V D : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X] [Fintype D]
+  {G : SimpleGraph V} {p c a : V} {C : Finset V} {L : Gap.Source.Exterior X V D}
+  (h : Gap.Source.Components G p a C L.Effective) (ht : Gap.Source.Triangles G C) (hi : Gap.Source.Interior G p a)
+  (hc : Gap.Source.Inner p a c) (he : L.Effective c) :
+  Gap.Source.Move G p a L.Effective ∨ Gap.Source.Forked G p a c ∨ Gap.Source.Smaller G p a c C L.Effective
+'Gap.Source.Components.dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gap.Source.Components.selected {X V D : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X] [Fintype D]
+  {G : SimpleGraph V} {p c a : V} {C : Finset V} {L : Gap.Source.Exterior X V D} {d e : D}
+  (h : Gap.Source.Components G p a C L.Effective) (ht : Gap.Source.Triangles G C) (hl : L.Linked p a)
+  (ha : Gap.Source.Exit L a d) (hp : Gap.Source.Exit L p e) (hc : Gap.Source.Inner p a c) (he : L.Effective c)
+  (hs : Gap.Source.Continue G p a c C L.Effective) : Gap.Source.Realizable G L p a d e
+'Gap.Source.Components.selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.machine :
+  GraphicTSP.RunsInPolyTime Poly.PrismCost.encFrame
+    (Turing.MultiTapeTM.encPair GraphicTSP.Matching.encEdges GraphicTSP.Matching.encEdges) Poly.PrismCost.solve
+'Poly.PrismCost.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.spec {f : Poly.PrismCost.Frame} (hp : Poly.PrismCost.Path f.1) (hq : Poly.PrismCost.Path f.2.1)
+  (hr : Poly.PrismCost.Path f.2.2) :
+  (Poly.PrismCost.solve f).1 ⊆ Poly.PrismCost.wires f ∧
+    (Poly.PrismCost.solve f).2 ⊆ Poly.PrismCost.wires f ∧
+      Poly.PrismCost.Spanning f (Poly.PrismCost.solve f).1 ∧
+        Poly.PrismCost.Spanning f (Poly.PrismCost.solve f).2 ∧
+          (∀ (v : ℕ), Poly.PrismCost.degree v (Poly.PrismCost.solve f).1 % 2 = 0) ∧
+            (∀ (v : ℕ),
+                Poly.PrismCost.degree v (Poly.PrismCost.solve f).2 % 2 =
+                  (Poly.PrismCost.point v f.1.1.1 + Poly.PrismCost.point v f.1.1.2) % 2) ∧
+              List.length (Poly.PrismCost.solve f).1 + 2 * List.length (Poly.PrismCost.solve f).2 + 7 ≤
+                4 * Poly.PrismCost.order f
+'Poly.PrismCost.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.strict {f : Poly.PrismCost.Frame} {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+  {tag : V ↪ ℕ} {s t : V} (hp : Poly.PrismCost.Path f.1) (hq : Poly.PrismCost.Path f.2.1)
+  (hr : Poly.PrismCost.Path f.2.2) (hw : Poly.PrismCost.Supported G tag (Poly.PrismCost.wires f))
+  (hc : ∀ (v : V), tag v ∈ Poly.PrismCost.vertices f) (hn : (Poly.PrismCost.vertices f).Nodup)
+  (hv : ∀ i ∈ Poly.PrismCost.vertices f, ∃ v, tag v = i) (hs : tag s = f.1.1.1) (ht : tag t = f.1.1.2) (hst : s ≠ t) :
+  ∃ x y,
+    Gap.Tour G x ∧
+      Gap.OpenTour G s t y ∧
+        Gap.length x = ↑(List.length (Poly.PrismCost.solve f).1) ∧
+          Gap.length y = ↑(List.length (Poly.PrismCost.solve f).2) ∧
+            Gap.length x + 2 * Gap.length y ≤ 4 * ↑(Fintype.card V) - 7
+'Poly.PrismCost.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.response_machine :
+  GraphicTSP.RunsInPolyTime (Turing.MultiTapeTM.encPair Poly.PrismCost.encFrame Turing.MultiTapeTM.encBool)
+    GraphicTSP.Matching.encEdges Poly.PrismCost.response
+'Poly.PrismCost.response_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.response_price {I : Type} [Fintype I] (f : Poly.PrismCost.Frame) (w : I → ℝ) (b : I → Bool)
+  (hw : ∑ i, w i = 1) (hb : (∑ i, if b i = true then w i else 0) = 2 / 3) :
+  ∑ i, w i * (3 * ↑(List.length (Poly.PrismCost.response (f, b i)))) ≤ 4 * ↑(Poly.PrismCost.order f) - 7
+'Poly.PrismCost.response_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.Easy.credit {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) (he : Poly.Red.Easy G F p a) :
+  ∃ x y H,
+    F.Adj p x ∧
+      F.Adj a y ∧
+        Gap.Adaptive.Trim G H p a x y ∧
+          ∀ (E : Type) [inst : Fintype E] (P : Gap.Source.Chains H (Gap.Source.Core H p a) E),
+            have J := P.closed.graph;
+            2 ≤ Poly.Coupling.potential J.card (Poly.Coupling.Source.evaluate J) (Poly.Coupling.Source.cycles J)
+'Poly.Red.Easy.credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.Easy.strict {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) (he : Poly.Red.Easy G F p a) : Gap.Source.Strict G p a
+'Poly.Red.Easy.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.Shape.physical {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} (tag : V ↪ ℕ)
+  (h : Poly.Red.Shape G F p a) :
+  ∃ f m n,
+    Gap.Tour G m ∧
+      Gap.OpenTour G p a n ∧
+        Gap.length m = ↑(List.length (Poly.PrismCost.solve f).1) ∧
+          Gap.length n = ↑(List.length (Poly.PrismCost.solve f).2) ∧
+            Gap.length m + 2 * Gap.length n ≤ 4 * ↑(Fintype.card V) - 7
+'Poly.Red.Shape.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Red.selected {V : Type} [Fintype V] [DecidableEq V] {G F : SimpleGraph V} {p a : V} {C : Finset V}
+  (h : Gap.Adaptive.TwoRings G p a C F) : Gap.Source.Strict G p a
+'Poly.Red.selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.PrismCost.physical {V : Type} {G : SimpleGraph V} {s t a b c d : V} (tag : V ↪ ℕ) {P : G.Walk s t} {Q : G.Walk a c}
+  {R : G.Walk b d} [Fintype V] [DecidableEq V] (h : Gap.Prism.Frame P Q R)
+  (hd : (P.support ++ Q.support ++ R.support).Nodup) :
+  have f := Poly.PrismCost.pack tag P Q R;
+  ∃ x y,
+    Gap.Tour G x ∧
+      Gap.OpenTour G s t y ∧
+        Gap.length x = ↑(List.length (Poly.PrismCost.solve f).1) ∧
+          Gap.length y = ↑(List.length (Poly.PrismCost.solve f).2) ∧
+            Gap.length x + 2 * Gap.length y ≤ 4 * ↑(Fintype.card V) - 7
+'Poly.PrismCost.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.prepare_all : Poly.Layout.Physical.Remote.All.Preparation
+'Poly.Layout.Physical.Remote.All.prepare_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.trim_solution (prepare : Poly.Layout.Physical.Remote.All.Preparation) :
+  Poly.Solves Poly.Layout.Physical.Remote.All.trimTour
+'Poly.Layout.Physical.Remote.All.trim_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.trim_time :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList Poly.Layout.Physical.Remote.All.trimTour
+'Poly.Layout.Physical.Remote.All.trim_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.trim_block {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (prepare : Poly.Layout.Physical.Remote.All.Preparation) (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G)
+  (hn : 3 ≤ Fintype.card (Fin n)) (r : C.Piece) :
+  Poly.Repair.Bounds C
+    (Poly.Layout.Physical.Remote.All.trimTests Poly.Layout.Physical.redCoreStation (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.Remote.All.trim_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.trim_settle {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece}
+  {P : Fin n → Finset X.Wire} (prepare : Poly.Layout.Physical.Remote.All.Preparation) (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hyb : Poly.Layout.EarPay.Balanced X {r}ᶜ)
+  (hx : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → Poly.Layout.Mandate.Remaining X r k)
+  (hg : Gap.TwoConnected G) (ht : Poly.Layout.Physical.LocalPlan h hw r P)
+  (hq :
+    Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+      (Poly.Layout.Physical.recipe (Poly.Layout.Dispatch.job d C r) w).1.2 P)
+  (hp : Gap.Missing.Bundle P X.a X.b) (he : w = Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) :
+  Poly.Repair.Bounds C
+    (Poly.Layout.Physical.Remote.All.trimTests Poly.Layout.Physical.redCoreStation (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.Remote.All.trim_settle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.available {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (_hl : Poly.Layout.Physical.Leaves d C w r k) (ha : Poly.Layout.Mandate.Remaining X r k) (ho : ¬C.Ordinary k)
+  (hs : 3 ≤ (Poly.Layout.Physical.activeVertices X k).card) :
+  Poly.Layout.Physical.Remote.All.options (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k) ≠ []
+'Poly.Layout.Physical.Remote.All.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.certify {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hx : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → Poly.Layout.Mandate.Remaining X r k)
+  (hk : Poly.Layout.Physical.Remote.All.Selected d C w r k) :
+  Poly.Layout.Physical.Remote.Supports X k
+      (Poly.Layout.Physical.Remote.subGraph d C k
+        (Poly.Layout.Physical.Remote.All.chosen (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k)).1) ∧
+    ∃ P,
+      Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+          (Poly.Layout.Physical.Remote.All.tickets (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k)) P ∧
+        Poly.Layout.Physical.Remote.All.Clean h hw P r k ∧ Poly.Layout.Physical.Remote.All.Plans h hw r k P
+'Poly.Layout.Physical.Remote.All.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.approve {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece}
+  {T : Poly.Trim.Rows} {P : Fin n → Finset X.Wire} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (ha :
+    ∀ (k : C.Piece),
+      Poly.Layout.Physical.Remote.All.Selected d C w r k →
+        ∃ P,
+          Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+              (Poly.Layout.Physical.Remote.All.tickets (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k)) P ∧
+            Poly.Layout.Physical.Remote.All.Clean h hw P r k)
+  (hsupp :
+    ∀ (k : C.Piece),
+      Poly.Layout.Physical.Remote.All.Selected d C w r k →
+        Poly.Layout.Physical.Remote.Supports X k
+          (Poly.Layout.Physical.Remote.subGraph d C k
+            (Poly.Layout.Physical.Remote.All.chosen (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k)).1))
+  (hq : Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw) T P) (hp : Gap.Missing.Bundle P X.a X.b) :
+  ∃ Q,
+    Poly.Layout.Physical.Remote.All.Approved h hw r P Q
+      (Poly.Layout.Physical.Remote.prunedLaw (Poly.Layout.Dispatch.job d C r) w
+        (Poly.Layout.Physical.Remote.targets (Poly.Layout.Dispatch.job d C r) w)
+        (Poly.Layout.Physical.Remote.All.allDrops d C w r)
+        (Poly.Layout.Physical.Remote.All.merged (Poly.Layout.Dispatch.job d C r) w T))
+'Poly.Layout.Physical.Remote.All.approve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.wins {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {l : Poly.Coupling.Law (List Bool)} {Q : Fin n → Finset X.Wire} {h : Poly.Trim.Recorded d C}
+  {hw : Poly.Layout.Dispatch.Written d C X w} (hm : Poly.Layout.Physical.Normal X r)
+  (hz :
+    Poly.Outer.Pruned.Spec (Poly.Layout.Physical.encoding h hw) (Poly.Layout.Physical.Remote.All.allDrops d C w r) Q l)
+  (hav :
+    ∀ (i : Fin n),
+      ∀ e ∈ Q i, ↑((Poly.Layout.Physical.encoding h hw).idx e) ∉ Poly.Layout.Physical.Remote.All.allDrops d C w r)
+  (hk : Poly.Layout.Physical.Remote.All.Selected d C w r k) (ha : Poly.Layout.Physical.Remote.All.Plans h hw r k Q) :
+  ∃ u ∈ Gap.Contraction.fiber k,
+    Poly.Layout.Mandate.Won G X.a X.b (Gap.Contraction.fiber k) (if k = r then {u} else ∅) X.level
+      (Poly.Kernel.weight l) ((Poly.Layout.Physical.encoding h hw).row l) (Poly.Weave.Hybrid.state l)
+      (Poly.Layout.Physical.Remote.All.patches (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k))
+      (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.Remote.All.wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.each_price {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {Q : Fin n → Finset X.Wire}
+  {h : Poly.Trim.Recorded d C} {hw : Poly.Layout.Dispatch.Written d C X w} (hm : Poly.Layout.Physical.Normal X r)
+  (hz : Poly.Layout.Physical.Remote.All.Approved h hw r P Q l) (hk : Poly.Layout.Physical.Remote.All.Selected d C w r k)
+  (hp : Poly.Layout.Physical.Remote.All.Plans h hw r k Q) :
+  ∃ u ∈ Gap.Contraction.fiber k,
+    ∀ (v : Fin n),
+      (k = r → v = u) →
+        Poly.Weave.Wide.Patched.DirectPrice
+          (Poly.Layout.Physical.Remote.All.patches (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k)) X v d
+          (Poly.Layout.Physical.Remote.flipList (Poly.Layout.Dispatch.job d C r) w) k (Poly.Kernel.weight l)
+          (Poly.Weave.Hybrid.state l) ((Poly.Layout.Physical.encoding h hw).row l)
+          (Poly.Layout.Physical.ArmPay.invoice X r k)
+'Poly.Layout.Physical.Remote.All.each_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.All.trimTests_time {f : Poly.Weave.Desk → Poly.Weave.Station}
+  (hf : Turing.MultiTapeTM.ComputableInPolyTime f Poly.Weave.EDesk Poly.Weave.ES) :
+  Turing.MultiTapeTM.ComputableInPolyTime (Poly.Layout.Physical.Remote.All.trimTests f) Poly.Layout.EI
+    Poly.Repair.encMasks
+'Poly.Layout.Physical.Remote.All.trimTests_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.Oriented.discount {n : ℕ} {E I : Type} [Fintype E] [DecidableEq E] [Fintype I]
+  {G : SimpleGraph (Fin n)} {a b A B : E → Fin n} {f rank : Fin n → ℕ} {S R Z : Finset (Fin n)} {P : Fin n → Finset E}
+  {C : I → E → Bool} {p : I → ℝ} (h : Poly.Layout.Mandate.Oriented G a b A B S R f rank P p C)
+  (z : Poly.Layout.Mandate.Still A B S R Z C) : Poly.Layout.Mandate.Passage A B Z R f P C
+'Poly.Layout.Mandate.Oriented.discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.Oriented.to_root {n : ℕ} {E I : Type} [Fintype E] [DecidableEq E] [Fintype I]
+  {G : SimpleGraph (Fin n)} {a b A B : E → Fin n} {f rank : Fin n → ℕ} {S R Z : Finset (Fin n)} {P : Fin n → Finset E}
+  {C : I → E → Bool} {p : I → ℝ} (h : Poly.Layout.Mandate.Oriented G a b A B S R f rank P p C)
+  (z : Poly.Layout.Mandate.Still A B S R Z C) (hz : ¬Disjoint Z R) (ho : (Gap.Missing.outgoing A B Z).Nonempty) :
+  (Gap.Missing.outgoing A B Z).card ≤ 1 ∧ ∃ v ∈ Z, 3 ≤ Poly.Layout.Mandate.units (Gap.Labelled.exits A v) (P v)
+'Poly.Layout.Mandate.Oriented.to_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.Oriented.rebate {n : ℕ} {E I : Type} [Fintype E] [DecidableEq E] [Fintype I]
+  {G : SimpleGraph (Fin n)} {a b A B : E → Fin n} {f rank : Fin n → ℕ} {S R Z : Finset (Fin n)} {P : Fin n → Finset E}
+  {C : I → E → Bool} {p : I → ℝ} (h : Poly.Layout.Mandate.Oriented G a b A B S R f rank P p C) (hZ : Z ⊆ S)
+  (hpass : Poly.Layout.Mandate.Passage A B Z R f P C) (m : I → Gap.Assembly.Piece ↥Z)
+  (hsym : ∀ (i : I) (u v : ↥Z), m i u v = m i v u) (hsupp : ∀ (i : I) (u v : ↥Z), ¬G.Adj ↑u ↑v → m i u v = 0)
+  (hev : ∀ (i : I) (v : ↥Z), Even (Gap.deg (m i) v + Gap.Accounts.marks A B Z (C i) ↑v))
+  (hconn : ∀ (i : I) (T : Finset ↥Z), T.Nonempty → T ≠ Finset.univ → 0 < Gap.cut (m i) T)
+  (hc : ∑ i, p i * (3 * Gap.length (m i)) ≤ 4 * ↑Z.card - 6) :
+  Poly.Layout.Mandate.Sector G A B S R Z f rank p C
+    (fun i => Poly.Layout.Mandate.difference Z (m i) (Poly.Outer.Direct.charged A B S (C i)))
+    (2 * ↑(Poly.Layout.Mandate.bill Z A P) - 2)
+'Poly.Layout.Mandate.Oriented.rebate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.Oriented.settle_list {n : ℕ} {E I : Type} [Fintype E] [DecidableEq E] [Fintype I]
+  {G : SimpleGraph (Fin n)} {a b A B : E → Fin n} {f rank : Fin n → ℕ} {S R : Finset (Fin n)} {P : Fin n → Finset E}
+  {C : I → E → Bool} {p : I → ℝ} {c : ℝ} {x : I → List Bool} {L : List Poly.Layout.Physical.Remote.Sheet}
+  (h : Poly.Layout.Mandate.Oriented G a b A B S R f rank P p C) (hl : Poly.Layout.Mandate.SplitList L)
+  (hw : ∀ s ∈ L, Poly.Layout.Mandate.Win G A B S R f rank P p C x s)
+  (hc : 2 * ↑(Poly.Layout.Mandate.bill S A P) ≤ c + 2 * ↑L.length) : Poly.Layout.Mandate.Won G a b S R rank p C x L c
+'Poly.Layout.Mandate.Oriented.settle_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.leaf_passage {n : ℕ} {E I : Type} [Fintype E] [DecidableEq E] [Fintype I] {G : SimpleGraph (Fin n)}
+  {a b A B : E → Fin n} {f rank : Fin n → ℕ} {S Z : Finset (Fin n)} {P : Fin n → Finset E} {C : I → E → Bool}
+  {p : I → ℝ} {x y : Fin n} {i j : E} (h : Poly.Layout.Mandate.Oriented G a b A B S ∅ f rank P p C) (hz : Z ⊆ S)
+  (hy : y ∈ Z) (hL : Poly.Layout.Physical.Remote.LeafPass Z x y i j P A B) : Poly.Layout.Mandate.Passage A B Z ∅ f P C
+'Poly.Layout.Mandate.leaf_passage' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.red_complete {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {k r : C.Piece} (hm : Poly.Layout.Physical.Normal X r)
+  (ha : Poly.Layout.Mandate.Remaining X r k) (ho : ¬C.Ordinary k)
+  (hs : 3 ≤ (Poly.Layout.Physical.activeVertices X k).card) : ∃ p q, Poly.Layout.Physical.Remote.RedDepart X r k p q
+'Poly.Layout.Physical.Remote.red_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.earned_draft {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {h : Poly.Trim.Recorded d C}
+  {hw : Poly.Layout.Dispatch.Written d C X w} {D E : List ℕ} {W : List Poly.Layout.Physical.Remote.Sheet}
+  (hz : Poly.Outer.Pruned.Spec (Poly.Layout.Physical.encoding h hw) E P l)
+  (hsu :
+    ∀ (e : X.Wire),
+      ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ D → ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ E)
+  (heq :
+    ∀ (e : X.Wire),
+      X.a e ∈ Gap.Contraction.fiber k →
+        ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ E → ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ D)
+  (hav : ∀ (i : Fin n), ∀ e ∈ P i, ↑((Poly.Layout.Physical.encoding h hw).idx e) ∉ D)
+  (hm : Poly.Layout.Physical.Normal X r)
+  (hp : Poly.Layout.Physical.Remote.Offer.Pages (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k) D W)
+  (ha :
+    Poly.Layout.Mandate.Draft G (fun e => X.a ↑e) (fun e => X.b ↑e) (Gap.Contraction.fiber k) X.level (decide (k = r))
+      (Poly.Layout.Physical.limit r k + 2 * ↑W.length)
+      (Poly.Outer.Pruned.restrict (Poly.Layout.Physical.encoding h hw) D P)) :
+  ∃ u ∈ Gap.Contraction.fiber k,
+    Poly.Layout.Mandate.Won G X.a X.b (Gap.Contraction.fiber k) (if k = r then {u} else ∅) X.level
+      (Poly.Kernel.weight l) ((Poly.Layout.Physical.encoding h hw).row l) (Poly.Weave.Hybrid.state l) W
+      (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.Remote.earned_draft' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.earned_leaf {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {h : Poly.Trim.Recorded d C}
+  {hw : Poly.Layout.Dispatch.Written d C X w} {Z : Finset (Fin n)} {x y : ↥Z} {i j : X.Wire}
+  {s : Poly.Layout.Physical.Remote.Sheet} {F : Fin n → ℕ} {A B : X.Wire → Fin n}
+  (hz : Poly.Layout.Physical.Remote.Scoped h hw P l k) (ho : Poly.Layout.Physical.Downward X)
+  (hs : Poly.Layout.Physical.Remote.LeafSheetSpec h hw k Z x y i j s)
+  (ha : Poly.Layout.Physical.Remote.LeafWork X r k F P A B)
+  (ht : Poly.Layout.Physical.Remote.LeafPass Z (↑x) (↑y) i j P A B) :
+  Poly.Layout.Mandate.Won G X.a X.b (Gap.Contraction.fiber k) ∅ X.level (Poly.Kernel.weight l)
+    ((Poly.Layout.Physical.encoding h hw).row l) (Poly.Weave.Hybrid.state l) [s] (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.Remote.earned_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.live_quiet {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {v : Fin n} {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {h : Poly.Trim.Recorded d C}
+  {hw : Poly.Layout.Dispatch.Written d C X w} {D E : List ℕ} {s : Poly.Layout.Physical.Remote.Sheet} {F : Fin n → ℕ}
+  {A B : Poly.Layout.Physical.Remote.Kept h hw D → Fin n} {K : Fin n → Finset (Poly.Layout.Physical.Remote.Kept h hw D)}
+  (hz : Poly.Outer.Pruned.Spec (Poly.Layout.Physical.encoding h hw) E P l)
+  (hsu :
+    ∀ (e : X.Wire),
+      ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ D → ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ E)
+  (heq :
+    ∀ (e : X.Wire),
+      X.a e ∈ Gap.Contraction.fiber k →
+        ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ E → ↑((Poly.Layout.Physical.encoding h hw).idx e) ∈ D)
+  (hm : Poly.Layout.Physical.Normal X r)
+  (ha :
+    Poly.Layout.Mandate.Oriented G (fun e => X.a ↑e) (fun e => X.b ↑e) A B (Gap.Contraction.fiber k)
+      (if decide (k = r) = true then {v} else ∅) F X.level K (Poly.Kernel.weight l)
+      (Poly.Layout.Physical.Remote.liveFlags h hw D l))
+  (hc :
+    Poly.Layout.Physical.Remote.checkedQuiet (Poly.Layout.Dispatch.job d C r) w (Poly.Layout.name d C k) D s = true) :
+  Poly.Layout.Mandate.Win G A B (Gap.Contraction.fiber k) (if decide (k = r) = true then {v} else ∅) F X.level K
+    (Poly.Kernel.weight l) (Poly.Layout.Physical.Remote.liveFlags h hw D l) (Poly.Weave.Hybrid.state l) s
+'Poly.Layout.Physical.Remote.live_quiet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Remote.win_from_sheet {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {k : C.Piece}
+  {l : Poly.Coupling.Law (List Bool)} {h : Poly.Trim.Recorded d C} {hw : Poly.Layout.Dispatch.Written d C X w}
+  {Z R : Finset (Fin n)} {x y : ↥Z} {i j : X.Wire} {s : Poly.Layout.Physical.Remote.Sheet} {J : Type} [Fintype J]
+  [DecidableEq J] {a b A B : J → Fin n} {F : Fin n → ℕ} {K : Fin n → Finset J} {Y : Poly.Kernel.Idx l → J → Bool}
+  (hs : Poly.Layout.Physical.Remote.LeafSheetSpec h hw k Z x y i j s)
+  (ha : Poly.Layout.Mandate.Oriented G a b A B (Gap.Contraction.fiber k) R F X.level K (Poly.Kernel.weight l) Y)
+  (hp : Poly.Layout.Mandate.Passage A B Z R F K Y)
+  (he :
+    ∀ (t : Poly.Kernel.Idx l) (v : Fin n),
+      Even {e ∈ Gap.Labelled.inc X.a X.b v | (Poly.Layout.Physical.encoding h hw).row l t e = true}.card)
+  (hm :
+    ∀ (t : Poly.Kernel.Idx l) (v : Fin n),
+      Gap.Accounts.marks A B Z (Y t) v = Gap.Accounts.marks X.a X.b Z ((Poly.Layout.Physical.encoding h hw).row l t) v)
+  (hi : (∑ t, if (Poly.Layout.Physical.encoding h hw).row l t i = true then Poly.Kernel.weight l t else 0) = 2 / 3) :
+  Poly.Layout.Mandate.Win G A B (Gap.Contraction.fiber k) R F X.level K (Poly.Kernel.weight l) Y
+    (Poly.Weave.Hybrid.state l) s
+'Poly.Layout.Physical.Remote.win_from_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.all_sizes {M : GraphicTSP.GraphInput → Poly.Menu} (h : Poly.Solves (Poly.fromMenu M)) {n : ℕ}
+  (G : SimpleGraph (Fin n)) (hn : 2 ≤ n) (hg : G.Connected) :
+  GraphicTSP.IsTourOutput G (Poly.fromMenu M (GraphicTSP.graphInput G)) ∧
+    3 * ↑(Poly.fromMenu M (GraphicTSP.graphInput G)).length ≤ 4 * Gap.LP G
+'Poly.all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Dispatch.layout_machine :
+  GraphicTSP.RunsInPolyTime Poly.Layout.Dispatch.EJob Poly.Layout.Dispatch.ESol Poly.Layout.Dispatch.layout
+'Poly.Layout.Dispatch.layout_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Dispatch.layout_correct {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (o : C.Piece) :
+  Poly.Layout.Dispatch.Complete d C o (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C o))
+'Poly.Layout.Dispatch.layout_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Dispatch.layout_grouped {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (o : C.Piece) :
+  Poly.Layout.Dispatch.Grouped d C o (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C o))
+'Poly.Layout.Dispatch.layout_grouped' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Dispatch.layout_allocated {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (o : C.Piece) :
+  Poly.Layout.Dispatch.Allocated d C o (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C o))
+'Poly.Layout.Dispatch.layout_allocated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.outcome {n : ℕ} {M : SimpleGraph (Fin n)} {C : Gap.Cover M} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected M) (hn : 3 ≤ Fintype.card (Fin n)) (r : C.Piece) :
+  ∃ X,
+    Poly.Layout.Dispatch.Written d C X (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) ∧
+      X.outs r = ∅ ∧
+        (∀ (i : C.Piece), i ≠ r → X.Outlet i) ∧
+          X.ForestActive ∧
+            (∀ (k : C.Piece), X.LinkedExits k) ∧
+              Poly.Layout.Mandate.Balanced X {r}ᶜ ∧
+                Poly.Layout.Physical.PlainPrices X r ∧
+                  ∀ (k : C.Piece),
+                    Poly.Layout.Physical.Leaves d C (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) r k →
+                      Poly.Layout.Mandate.Remaining X r k
+'Poly.Layout.Mandate.outcome' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.regular_price {n : ℕ} {M : SimpleGraph (Fin n)} {C : Gap.Cover M} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing M} (hg : Gap.TwoConnected M) (ha : X.ForestActive) (hl : X.LinkedExits k)
+  (ht : X.Admissible k) (hn : ¬C.circlePart k) (hc : ¬Poly.Layout.Mandate.Critical C k) :
+  Poly.Layout.Mandate.Price X k false (Gap.Ear.Wiring.base k + 2 * ↑(C.allowance k))
+'Poly.Layout.Mandate.regular_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.circle_alternative {n : ℕ} {M : SimpleGraph (Fin n)} {C : Gap.Cover M} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing M} {v : Fin n} (ha : X.ForestActive) (hl : X.LinkedExits k) (ht : X.Admissible k)
+  (hc : C.circlePart k) :
+  Poly.Layout.Mandate.Price X k false (Gap.Ear.Wiring.base k + 2 * ↑(C.allowance k)) ∨
+    Poly.Layout.Physical.charge X v k ≤ 2 + C.allowance k ∨
+      Poly.Layout.Mandate.ShortCircuit X k ∧ C.fixedSites k ⊆ Finset.image X.a (X.outs k) ∧ (C.fixedSites k).card ≤ 2
+'Poly.Layout.Mandate.circle_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.hybrid {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : Poly.Layout.Physical.Funded C d) :
+  ∃ r v,
+    C.owner v = r ∧
+      have j := Poly.Layout.Dispatch.job d C r;
+      have w := Poly.Layout.Dispatch.layout j;
+      Poly.Repair.Bounds C
+        (Poly.Weave.Hybrid.run ((GraphicTSP.graphInput G, d), ↑v) w (Poly.Layout.Physical.recipe j w)
+          (Poly.Layout.Physical.terminals j w))
+'Poly.Layout.Physical.hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.internal_hybrid {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : Poly.Layout.Physical.InteriorPaid C d) :
+  ∃ r v,
+    C.owner v = r ∧
+      have j := Poly.Layout.Dispatch.job d C r;
+      have w := Poly.Layout.Dispatch.layout j;
+      Poly.Repair.Bounds C
+        (Poly.Weave.Hybrid.run ((GraphicTSP.graphInput G, d), ↑v) w (Poly.Layout.Physical.alternate j w)
+          (Poly.Layout.Physical.terminals j w))
+'Poly.Layout.Physical.internal_hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.strict_income {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {P : Fin n → Finset X.Wire} {v : Fin n}
+  {a b : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hm : Poly.Layout.Physical.Normal X r) (hg : Gap.TwoConnected G) (hv : C.owner v = r)
+  (lp : Poly.Layout.Physical.LocalPlan h hw r P)
+  (hq :
+    Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+      (Poly.Layout.Physical.recipe (Poly.Layout.Dispatch.job d C r) w).1.2 P)
+  (hn : a ≠ b) (ha : ∀ y ∈ Gap.Contraction.fiber k, y ≠ ↑a → y ≠ ↑b → ¬X.Active k y)
+  (hp : Poly.Weave.Hybrid.Signal X P k ↑a) (ht : Poly.Unlock.Seam.Serves (Gap.Contraction.inside k) a b) :
+  Poly.Layout.Physical.Remainder d X r w v k (4 * ↑(Gap.Contraction.fiber k).card - 6 + Poly.Weave.Hybrid.toll X P v k)
+'Poly.Layout.Physical.strict_income' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.regular {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hr : ∃ r, Poly.Layout.Physical.Regular C r) : Poly.Layout.Physical.Resolved C d
+'Poly.Layout.Physical.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Normal.difficult {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  (hm : Poly.Layout.Physical.Normal X r) (hg : Gap.TwoConnected G) (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ht : Poly.Layout.Physical.Leaves d C w r k) :
+  Poly.Layout.Physical.Difficult X r k
+'Poly.Layout.Physical.Normal.difficult' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Weave.Hybrid.machine :
+  GraphicTSP.RunsInPolyTime Poly.Weave.Hybrid.ETask Poly.Repair.encMasks fun z =>
+    Poly.Weave.Hybrid.run z.1.1 z.1.2 z.2.1 z.2.2
+'Poly.Weave.Hybrid.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Weave.Hybrid.bounds {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X) (v : Fin n) (A : Poly.Outer.Table)
+  (U tags : List ℕ) {P : Fin n → Finset X.Wire}
+  (hz :
+    Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P
+      (Poly.Outer.joint (Poly.Layout.Physical.graph (GraphicTSP.graphInput G, d) w.1, A)))
+  (fee : C.Piece → ℝ)
+  (ht :
+    have l := Poly.Outer.joint (Poly.Layout.Physical.graph (GraphicTSP.graphInput G, d) w.1, A);
+    ∀ (k : C.Piece),
+      if Poly.Layout.name d C k ∈ tags then
+        Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level
+          (fun i => Poly.Weave.Hybrid.shared ((GraphicTSP.graphInput G, d), ↑v) w (Poly.Weave.Hybrid.state l i))
+          (Poly.Kernel.weight l) (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k)) (fee k)
+      else ∃ R ⊆ {v}, Poly.Outer.Direct.Mode d U X k R (fee k) P)
+  (hc : ∑ k, fee k ≤ 4 * (↑n - 1) + 2 * ↑C.defect) :
+  Poly.Repair.Bounds C
+    (Poly.Weave.Hybrid.run ((GraphicTSP.graphInput G, d), ↑v) w
+      ((Poly.Layout.Physical.graph (GraphicTSP.graphInput G, d) w.1, A), U) tags)
+'Poly.Weave.Hybrid.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Weave.Hybrid.pair_state {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} {v : Fin n} {a b : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l) (hn : a ≠ b)
+  (hq : ∀ y ∈ Gap.Contraction.fiber k, y ≠ ↑a → y ≠ ↑b → ¬X.Active k y) (hp : Poly.Weave.Hybrid.Signal X P k ↑a) :
+  Poly.Weave.Hybrid.PairState k d w v l a b
+'Poly.Weave.Hybrid.pair_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Weave.Hybrid.strict_pair {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} {v : Fin n} {a b : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (he : v ∉ Gap.Contraction.fiber k → X.Outlet k) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hn : a ≠ b) (hs : Poly.Weave.Hybrid.PairState k d w v l a b)
+  (ht : Poly.Unlock.Seam.Serves (Gap.Contraction.inside k) a b) :
+  Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level (Poly.Weave.Hybrid.rowAt G d w v l) (Poly.Kernel.weight l)
+    (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k))
+    (4 * ↑(Gap.Contraction.fiber k).card - 6 + Poly.Weave.Hybrid.toll X P v k)
+'Poly.Weave.Hybrid.strict_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Weave.Hybrid.weak_pair {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} {v : Fin n} {a b : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (he : v ∉ Gap.Contraction.fiber k → X.Outlet k) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hn : a ≠ b) (hs : Poly.Weave.Hybrid.PairState k d w v l a b)
+  (hg : Gap.Shore.ConnectedOn (Gap.Contraction.inside k) Finset.univ 2) (hd : Gap.Subcubic (Gap.Contraction.inside k))
+  (h₂ : (Gap.Slots.neigh (Gap.Contraction.inside k) a).card = 2) :
+  Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level (Poly.Weave.Hybrid.rowAt G d w v l) (Poly.Kernel.weight l)
+    (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k))
+    (4 * ↑(Gap.Contraction.fiber k).card - 4 + Poly.Weave.Hybrid.toll X P v k)
+'Poly.Weave.Hybrid.weak_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.supply_machine : GraphicTSP.RunsInPolyTime Poly.Unlock.ERoute Poly.Unlock.EStock Poly.Unlock.supply
+'Poly.Unlock.supply_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.quiet_supply {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {C : Gap.Cover G}
+  (X : Gap.Ear.Wiring C.packing G) {k : C.Piece} {p q : ↥(Gap.Contraction.fiber k)} {n : ℕ}
+  (f : Fin n ≃ ↥(Gap.Contraction.fiber k)) {A : Poly.Trim.Rows}
+  (hA : Poly.Trim.Codes A (SimpleGraph.comap (⇑f) (Gap.Contraction.inside k))) (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hne : p ≠ q)
+  (hq : ∀ (v : ↥(Gap.Contraction.fiber k)), Gap.Source.Inner p q v → ¬X.Active k ↑v) :
+  have out := Poly.Unlock.supply (A, Poly.Unlock.Seam.coords f p, Poly.Unlock.Seam.coords f q);
+  Poly.Unlock.Table f (Gap.Contraction.inside k) p q out.1 ∨
+    ∃ S T,
+      Disjoint S T ∧
+        p ∉ S ∧
+          p ∉ T ∧
+            q ∉ S ∧
+              q ∉ T ∧
+                Gap.Shore.d (Gap.Contraction.inside k) S = 2 ∧
+                  Gap.Shore.d (Gap.Contraction.inside k) T = 2 ∧
+                    Poly.Unlock.Detached.Realized f (Gap.Contraction.inside k) S out.2.2 ∧
+                      Poly.Unlock.Detached.Realized f (Gap.Contraction.inside k) T out.2.2
+'Poly.Unlock.quiet_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Bud.leaf_machine :
+  GraphicTSP.RunsInPolyTime Poly.Unlock.ERoute Poly.Trim.EP Poly.Unlock.Bud.solve ∧
+    ∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V} {r c x p q : V} {C Y : Finset V}
+      {eff : V → Prop},
+      Gap.Source.Residual G p q c x r Y C eff →
+        Gap.Source.Components G p q C eff →
+          Gap.Source.Triangles G C →
+            Gap.Source.Leaf G r c x Y → Poly.Unlock.Bud.Supplied G p q ∨ Poly.Unlock.Bud.Supplied G q p
+'Poly.Unlock.Bud.leaf_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Basic.weak_machine :
+  GraphicTSP.RunsInPolyTime Poly.Unlock.ERoute Poly.Trim.EP Poly.Unlock.Basic.weak ∧
+    ∀ {n : ℕ} {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] (f : Fin n ≃ V) {A : Poly.Trim.Rows}
+      {G : SimpleGraph V} {s t : V},
+      Poly.Trim.Codes A (SimpleGraph.comap (⇑f) G) →
+        Gap.Shore.ConnectedOn G Finset.univ 2 →
+          Gap.Subcubic G →
+            s ≠ t →
+              (Gap.Slots.neigh G s).card = 2 →
+                Poly.Unlock.Basic.WeakTable f G s t
+                  (Poly.Unlock.Basic.weak (A, Poly.Unlock.Seam.coords f s, Poly.Unlock.Seam.coords f t))
+'Poly.Unlock.Basic.weak_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Expanded.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Expanded.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Expanded.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Expanded.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.Expanded.WorksOn k G →
+                ↑(Poly.Expanded.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.Expanded.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.BlockAlgorithm.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.BlockAlgorithm.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.BlockAlgorithm.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.BlockAlgorithm.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.BlockAlgorithm.WorksOn k G →
+                ↑(Poly.BlockAlgorithm.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.BlockAlgorithm.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.BlockAlgorithm.regular_block {n : ℕ} {G : SimpleGraph (Fin n)} (hg : Gap.TwoConnected G)
+  (hl : 3 ≤ Fintype.card (Fin n)) {d : Poly.Trim.Record} {C : Gap.Cover G} (hd : Poly.Trim.Recorded d C)
+  (h : ∃ r, Poly.Layout.Physical.Regular C r) :
+  Poly.Repair.Bounds C (Poly.BlockAlgorithm.extra (GraphicTSP.graphInput G, d))
+'Poly.BlockAlgorithm.regular_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.BlockAlgorithm.from_local_prices {k : ℕ} (h : Poly.BlockAlgorithm.Remaining k) :
+  Poly.Solves (Poly.BlockAlgorithm.run k)
+'Poly.BlockAlgorithm.from_local_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Combined.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Combined.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.Combined.WorksOn k G →
+                ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.Combined.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.regular_block {n : ℕ} {G : SimpleGraph (Fin n)} (hg : Gap.TwoConnected G) (hl : 3 ≤ Fintype.card (Fin n))
+  {d : Poly.Trim.Record} {C : Gap.Cover G} (hd : Poly.Trim.Recorded d C) (h : ∃ r, Poly.Layout.Physical.Regular C r) :
+  Poly.Repair.Bounds C (Poly.Combined.extra (GraphicTSP.graphInput G, d))
+'Poly.Combined.regular_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.from_local_prices {k : ℕ} (h : Poly.Combined.Remaining k) : Poly.Solves (Poly.Combined.run k)
+'Poly.Combined.from_local_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.paid_pair {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hg : Gap.TwoConnected G)
+  (hv : C.owner v = r) (hl : Poly.Layout.Physical.Leaves d C w r k) (hd : Poly.Layout.Physical.PairDue X r k) :
+  Poly.Layout.Physical.Remainder d X r w v k (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.paid_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pooled_pairs {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece} {v : Fin n} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hg : Gap.TwoConnected G)
+  (hv : C.owner v = r) (m : C.Piece → ℕ)
+  (hs : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → Poly.Layout.Physical.PairLevel X k (m k))
+  (hc :
+    ∑ k with (Poly.Layout.Physical.Leaves d C w r) k, Poly.Layout.Physical.demand X r k ≤
+      ∑ k with (Poly.Layout.Physical.Leaves d C w r) k, (C.allowance k + m k)) :
+  Poly.Layout.Physical.Funding d X r w v
+'Poly.Layout.Physical.pooled_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.PairFamily.funded {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hs : Poly.Layout.Physical.PairFamily C d) :
+  Poly.Layout.Physical.Funded C d
+'Poly.Layout.Physical.PairFamily.funded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.hard_circle_income {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece}
+  {v : Fin n} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hm : Poly.Layout.Physical.Normal X r) (hg : Gap.TwoConnected G) (hv : C.owner v = r)
+  (hl : Poly.Layout.Physical.Leaves d C w r k) (hk : k ≠ r) (ho : X.OnlyOut k)
+  (hc : Poly.Layout.Mandate.HardCircle X k) :
+  Poly.Layout.Physical.Remainder d X r w v k (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.hard_circle_income' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_invoice {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n} {c : ℝ}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hg : Gap.TwoConnected G) (ho : C.Ordinary k) (hk : k ≠ r) (L : X.Pivot k) (ha : C.packing.Adj (X.a L.e) (X.a L.d))
+  (hs : (Gap.Labelled.inc X.a X.b (X.a L.e) \ X.insideAt k (X.a L.e)).card = 1) (hc : Gap.Ear.Wiring.base k ≤ c) :
+  Poly.Layout.Physical.Remainder d X r w v k c
+'Poly.Layout.Physical.pivot_invoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.individual {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hg : Gap.TwoConnected G)
+  (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r) (ht : Poly.Layout.Physical.Leaves d C w r k)
+  (ha : Poly.Layout.Mandate.Remaining X r k) (hn : ¬Poly.Layout.Physical.Outstanding X r k) :
+  Poly.Layout.Physical.Remainder d X r w v k (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.individual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.unpaid {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hf : ¬Poly.Layout.Physical.Funded C d) (r : C.Piece) :
+  Poly.Layout.Physical.Unpaid d C r
+'Poly.Layout.Physical.unpaid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.every_root {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hf : ¬Poly.Layout.Physical.Funded C d) (r : C.Piece) :
+  Poly.Layout.Physical.Obstruction d C r
+'Poly.Layout.Physical.every_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.failure {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (hf : ⌊4 * (Gap.LP G - 1) / 3⌋ < ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length) : Poly.Combined.BadInput k G
+'Poly.Combined.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.guaranteed {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (h : ¬Poly.Combined.BadInput k G) :
+  GraphicTSP.IsTourOutput G (Poly.Combined.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Combined.guaranteed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.forced {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (hf : ⌊4 * (Gap.LP G - 1) / 3⌋ < ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length) :
+  Poly.Combined.ResidualInput k G
+'Poly.Combined.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.all_graphs (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Combined.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Combined.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋ ∨
+                Poly.Combined.ResidualInput k G)
+'Poly.Combined.all_graphs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.subcubic {n : ℕ} {G : SimpleGraph (Fin n)} (k : ℕ) [DecidableRel G.Adj] (hn : 4 ≤ n) (hc : G.Connected)
+  (hd : G.maxDegree ≤ 3) :
+  GraphicTSP.IsTourOutput G (Poly.Combined.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Combined.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.exclusion_suffices {k : ℕ} (h : ∀ {n : ℕ} (G : SimpleGraph (Fin n)), ¬Poly.Combined.ResidualBlock k G) :
+  Poly.Solves (Poly.Combined.run k)
+'Poly.Combined.exclusion_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Patches.solve_machine :
+  GraphicTSP.RunsInPolyTime Poly.Unlock.Patches.EI Poly.Trim.EP Poly.Unlock.Patches.solve
+'Poly.Unlock.Patches.solve_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Patches.ready {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {S T : Finset V} {n : ℕ}
+  {f : Fin n ≃ V} {A : Poly.Trim.Rows} {u v : ↥S} {a b : ↥T} {x y : V} {L K : List ℕ} {B D : Poly.Trim.Pair} {I : Type}
+  [Fintype I] {pool : List Poly.Trim.Rows} {w : I → ℝ} {M : I → Poly.Trim.Rows} {p q d : I → Bool}
+  (s : Poly.Unlock.Patches.Ticket f G A S u v L B) (t : Poly.Unlock.Patches.Ticket f G A T a b K D)
+  (hA : Poly.Trim.Codes A (SimpleGraph.comap (⇑f) G))
+  (h : Poly.Unlock.Patches.Schedule f G x y u v a b pool w M p q d) :
+  Poly.Unlock.Table f G x y
+    (Poly.Unlock.Patches.solve ((A, Poly.Unlock.Seam.coords f x, Poly.Unlock.Seam.coords f y), pool))
+'Poly.Unlock.Patches.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Patches.quiet {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {n : ℕ} {A : Poly.Trim.Rows}
+  {pool : List Poly.Trim.Rows} {C : Gap.Cover G} (X : Gap.Ear.Wiring C.packing G) {k : C.Piece}
+  {r z : ↥(Gap.Contraction.fiber k)} (e : Fin n ≃ ↥(Gap.Contraction.fiber k))
+  (hA : Poly.Trim.Codes A (SimpleGraph.comap (⇑e) (Gap.Contraction.inside k))) (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hne : r ≠ z)
+  (hq : ∀ (v : ↥(Gap.Contraction.fiber k)), Gap.Source.Inner r z v → ¬X.Active k ↑v)
+  (he :
+    ∀ (S T : Finset ↥(Gap.Contraction.fiber k)),
+      Disjoint S T →
+        r ∉ S →
+          r ∉ T →
+            z ∉ S →
+              z ∉ T →
+                Gap.Shore.d (Gap.Contraction.inside k) S = 2 →
+                  Gap.Shore.d (Gap.Contraction.inside k) T = 2 →
+                    ∀ (u v : ↥S) (a b : ↥T),
+                      u ≠ v →
+                        a ≠ b →
+                          ∀ (i j l m : ↥(Gap.Contraction.fiber k)),
+                            i ∉ S →
+                              j ∉ S →
+                                l ∉ T →
+                                  m ∉ T →
+                                    (Gap.Contraction.inside k).Adj i ↑u →
+                                      (Gap.Contraction.inside k).Adj j ↑v →
+                                        (Gap.Contraction.inside k).Adj l ↑a →
+                                          (Gap.Contraction.inside k).Adj m ↑b →
+                                            Poly.Unlock.Patches.Scheduled e (Gap.Contraction.inside k) r z u v a b
+                                              pool) :
+  Poly.Unlock.Table e (Gap.Contraction.inside k) r z
+    (Poly.Unlock.Patches.solve ((A, Poly.Unlock.Seam.coords e r, Poly.Unlock.Seam.coords e z), pool))
+'Poly.Unlock.Patches.quiet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Patches.from_rows {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {S T : Finset V} {n : ℕ}
+  {f : Fin n ≃ V} {A : Poly.Trim.Rows} {u v : ↥S} {a b : ↥T} {x y : V} {I : Type} [Fintype I] {w : I → ℝ}
+  {M : I → Poly.Trim.Rows} {p q d : I → Bool} {L K : List ℕ} {B D : Poly.Trim.Pair} (hd : Disjoint S T)
+  (h : Poly.Unlock.Patches.Source f G A x y u v a b w M p q d) (hA : Poly.Trim.Codes A (SimpleGraph.comap (⇑f) G))
+  (s : Poly.Unlock.Patches.Ticket f G A S u v L B) (t : Poly.Unlock.Patches.Ticket f G A T a b K D) :
+  Poly.Unlock.Table f G x y (Poly.Unlock.Patches.run (A, Poly.Unlock.Seam.coords f x, Poly.Unlock.Seam.coords f y))
+'Poly.Unlock.Patches.from_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Unlock.Patches.run_machine : GraphicTSP.RunsInPolyTime Poly.Unlock.ERoute Poly.Trim.EP Poly.Unlock.Patches.run
+'Poly.Unlock.Patches.run_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.no_hard_circle {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {k : C.Piece} (hc : Poly.Layout.Mandate.HardCircle X k) : False
+'Poly.Layout.Physical.no_hard_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ring_three_fixed {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {k : C.Piece}
+  (hr : C.RingMember k) (hc : C.circlePart k) (hz : C.allowance k = 0) : 3 ≤ (C.fixedSites k).card
+'Poly.Layout.Physical.ring_three_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ring_run_supply {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {k : C.Piece} {a b : ↥(Gap.Contraction.fiber k)} (hr : C.RingMember k)
+  (hex : ¬C.Exceptional k) (ha : X.EffectiveCorners k) (hp : Poly.Layout.Physical.ActivePair X k a b)
+  (hn : ¬Poly.Layout.Physical.TwinBarrier k a b) : Poly.Unlock.Bud.Supplied (Gap.Contraction.inside k) a b
+'Poly.Layout.Physical.ring_run_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ring_branch {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {k r : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (ha : Poly.Layout.Mandate.Remaining X r k)
+  (ho : ¬C.Ordinary k) : Poly.Layout.Physical.RingOffer X r k ∨ Poly.Layout.Physical.RingBarrier X r k
+'Poly.Layout.Physical.ring_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.triple_due {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {k r : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r) (ht : X.ProtectedTriple k)
+  (hz : C.allowance k = 0) (hs : (Poly.Layout.Physical.activeVertices X k).card = 2)
+  (h : ¬∀ v ∈ Poly.Layout.Physical.activeVertices X k, Poly.Layout.Physical.Entrance X k v) :
+  Poly.Layout.Physical.PairDue X r k
+'Poly.Layout.Physical.triple_due' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.root_shape {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {r : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (ha : Poly.Layout.Mandate.Remaining X r r) :
+  Poly.Layout.Physical.IsolatedRing C r ∧ ∀ v ∈ Poly.Layout.Physical.activeVertices X r, C.Corner v
+'Poly.Layout.Physical.root_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.unique_block {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hx : ¬Poly.Layout.Physical.RingObstruction C) :
+  Poly.Repair.Bounds C (Poly.Combined.extra (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.unique_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Loans.pool {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {r : C.Piece} (hb : Poly.Layout.Mandate.Balanced X {r}ᶜ) :
+  ∑ k, Poly.Layout.Physical.Loans.invoice X r k ≤ 4 * (↑n - 1) + 2 * ↑C.defect
+'Poly.Layout.Physical.Loans.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Loans.discount {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {P : Fin n → Finset X.Wire}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (hp : Poly.Layout.Physical.LocalPlan h hw r P) (he : k ≠ r) (hk : C.Ordinary k)
+  (hx : Poly.Layout.Mandate.Price X k false (Gap.Ear.Wiring.base k - 1)) :
+  Poly.Outer.Direct.Mode d (Poly.Layout.Physical.switches (Poly.Layout.Dispatch.job d C r) w) X k ∅
+    (Gap.Ear.Wiring.base k - 1) P
+'Poly.Layout.Physical.Loans.discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.Loans.exact_test {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {k : C.Piece} {v : Fin n}
+  {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hd : 0 < l.den) :
+  Poly.Layout.Physical.Loans.cheap (Poly.Layout.Physical.Loans.ask d C w v l k) = true ↔
+    Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level
+      (fun i => Poly.Weave.Hybrid.shared ((GraphicTSP.graphInput G, d), ↑v) w (Poly.Weave.Hybrid.state l i))
+      (Poly.Kernel.weight l) (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k))
+      (Gap.Ear.Wiring.base k - 1)
+'Poly.Layout.Physical.Loans.exact_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.loans_bound {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : Poly.Layout.Physical.LoansPaid C d) :
+  Poly.Repair.Bounds C (Poly.Layout.Physical.loans (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.loans_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.innerLoans_bound {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : Poly.Layout.Physical.InnerLoansPaid C d) :
+  Poly.Repair.Bounds C (Poly.Layout.Physical.innerLoans (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.innerLoans_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.internal_rows {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) {m : ℕ} (hd : Poly.Layout.Physical.InternalLevel X k m) :
+  Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level (Poly.Weave.Hybrid.rowAt G d w v l) (Poly.Kernel.weight l)
+    (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k))
+    (4 * ↑(Gap.Contraction.fiber k).card - 2 * ↑m + Poly.Weave.Hybrid.toll X P v k)
+'Poly.Layout.Physical.internal_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.internal_pool_rows {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y)
+  (hp : Poly.Layout.Physical.InternalPool d X w r) :
+  ∃ f,
+    (∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → Poly.Layout.Physical.InnerEarns d X w v l k (f k)) ∧
+      ∑ k with (Poly.Layout.Physical.Leaves d C w r) k, f k ≤
+        ∑ k with (Poly.Layout.Physical.Leaves d C w r) k, Poly.Layout.Physical.limit r k
+'Poly.Layout.Physical.internal_pool_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.closed_rows {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l) (he : X.Outlet k) (ord : C.Ordinary k) {z : ℝ}
+  (hc : Poly.Layout.Mandate.ClosedSite X k z) : Poly.Layout.Physical.InnerEarns d X w v l k z
+'Poly.Layout.Physical.closed_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.three_saturated {I : Type} [Fintype I] {p : I → ℝ} {A B D : I → Bool} (hp : ∀ (i : I), 0 < p i)
+  (ht : ∑ i, p i = 1) (ha : Gap.Circle.Marginal p A (2 / 3)) (hb : Gap.Circle.Marginal p B (2 / 3))
+  (hd : Gap.Circle.Marginal p D (2 / 3))
+  (hh : ∀ (i : I), Gap.Circle.Saturated (A i) (B i) (D i) ∨ A i = false ∧ B i = false ∧ D i = false) :
+  (∀ (i : I), Gap.Circle.Saturated (A i) (B i) (D i)) ∧
+    ∀ (j : Fin 3), (∑ i, if Poly.Layout.Physical.omitted (A i) (B i) = j then p i else 0) = 1 / 3
+'Poly.Layout.Physical.three_saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.three_inputs {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {k : C.Piece} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (ho : Poly.Layout.Physical.Downward X) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (W : Gap.Ear.Wheel G k) (hs : (X.activeSet W).card = 3)
+  (v : Fin n) :
+  ∃ a b c s,
+    a ≠ b ∧
+      a ≠ c ∧
+        b ≠ c ∧
+          (∀ (j : Fin 3), (∑ i, if s i = j then Poly.Kernel.weight l i else 0) = 1 / 3) ∧
+            ∀ (i : Poly.Kernel.Idx l),
+              ∀ y ∈ Gap.Contraction.fiber k,
+                Even
+                  (Poly.Weave.threeNeed
+                      (Poly.Weave.install (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k) (↑↑a, ↑↑b, ↑↑c)) (s i)
+                      ↑y +
+                    Poly.Weave.exitsAt (Poly.Weave.Hybrid.rowAt G d w v l i).2.2 ↑y)
+'Poly.Layout.Physical.three_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.internal_trio {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k) {z : ℝ}
+  (hs : Poly.Layout.Mandate.ThreeSite X k z) : Poly.Layout.Physical.InnerEarns d X w v l k z
+'Poly.Layout.Physical.internal_trio' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.trio_base {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {k : C.Piece} (hs : Poly.Layout.Mandate.ThreeSite X k (Poly.Layout.Mandate.rate X k)) :
+  Poly.Layout.Mandate.ThreeSite X k (Gap.Ear.Wiring.base k)
+'Poly.Layout.Physical.trio_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_adjacent {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {r k : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r) (ho : C.Ordinary k) (L : X.Pivot k)
+  (ha : C.packing.Adj (X.a L.e) (X.a L.d)) : Poly.Layout.Physical.InternalDue X r k
+'Poly.Layout.Physical.pivot_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.RingOffer.due {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {r k : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (ht : Poly.Layout.Physical.RingOffer X r k) :
+  Poly.Layout.Physical.InternalDue X r k
+'Poly.Layout.Physical.RingOffer.due' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.price_without_gap {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ha : Poly.Layout.Mandate.Remaining X r k)
+  (hn : ¬Poly.Layout.Physical.PriceFailure X r k) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Poly.Layout.Physical.Loans.invoice X r k)
+'Poly.Layout.Physical.price_without_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.clear_internal {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz :
+    Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P
+      (Poly.Outer.joint (Poly.Layout.Physical.alternate (Poly.Layout.Dispatch.job d C r) w).1))
+  (hi : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y)
+  (ha : ∀ (k : C.Piece), Poly.Layout.Physical.Leaves d C w r k → Poly.Layout.Mandate.Remaining X r k)
+  (hs : ∀ (k : C.Piece), ¬Poly.Layout.Physical.InnerFailure d X w r k) :
+  Poly.Layout.Physical.Loans.InteriorCosts d X w r v
+'Poly.Layout.Physical.clear_internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.written_unique {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {Y : Gap.Ear.Wiring C.packing G}
+  (h : Poly.Layout.Dispatch.Written d C X w) (h' : Poly.Layout.Dispatch.Written d C Y w) : X = Y
+'Poly.Layout.Physical.written_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.blocked_at {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hf : ¬Poly.Transfers.InBudget C d) (r : C.Piece) : Poly.Layout.Physical.InnerBlocker d C r
+'Poly.Layout.Physical.blocked_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.simultaneous {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {r : C.Piece} (hf : ¬Poly.Transfers.InBudget C d) (hu : Poly.Layout.Physical.Unpaid d C r) :
+  Poly.Layout.Physical.Simultaneous d C r
+'Poly.Layout.Physical.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.closed_tight {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {k : C.Piece} (hc : Poly.Layout.Mandate.ClosedSite X k (Poly.Layout.Mandate.rate X k))
+  (hu : ¬Poly.Layout.Mandate.ClosedSite X k (Gap.Ear.Wiring.base k)) :
+  (Gap.Contraction.fiber k).card = 2 * (X.outs k).card + 1 ∧ Poly.Layout.Mandate.rate X k = Gap.Ear.Wiring.base k + 1
+'Poly.Layout.Physical.closed_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pay_limit {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ha : Poly.Layout.Mandate.Remaining X r k)
+  (hn : ¬Poly.Layout.Physical.LimitGap X r k) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Poly.Layout.Physical.limit r k)
+'Poly.Layout.Physical.pay_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.clear_paid {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {r : C.Piece}
+  (hs : Poly.Layout.Physical.ClearRoot d C r) : Poly.Layout.Physical.InteriorPaid C d
+'Poly.Layout.Physical.clear_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.collision {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record} {r : C.Piece}
+  (hf : ¬Poly.Transfers.InBudget C d) (hu : Poly.Layout.Physical.Unpaid d C r)
+  (hs : Poly.Layout.Physical.Loans.ShortAt d C r) : Poly.Layout.Physical.Collision d C r
+'Poly.Layout.Physical.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.collision_paid {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {r : C.Piece} (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : ¬Poly.Layout.Physical.Collision d C r) :
+  Poly.Transfers.InBudget C d
+'Poly.Layout.Physical.collision_paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.protected_level {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {k r : C.Piece} (hm : Poly.Layout.Physical.Normal X r) (ht : X.ProtectedTriple k)
+  (hz : C.allowance k = 0) (hs : (Poly.Layout.Physical.activeVertices X k).card ≤ 2) :
+  Poly.Layout.Physical.InternalLevel X k 3
+'Poly.Layout.Physical.protected_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.protected_pool {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece}
+  (hm : Poly.Layout.Physical.Normal X r)
+  (hp :
+    ∀ (k : C.Piece),
+      Poly.Layout.Physical.Leaves d C w r k →
+        Poly.Layout.Physical.InternalDue X r k ∨ Poly.Layout.Physical.TripleDebt X r k)
+  (hc :
+    (Finset.filter (Poly.Layout.Physical.TripleDebt X r)
+          (Finset.filter (Poly.Layout.Physical.Leaves d C w r) Finset.univ)).card ≤
+      (Finset.filter (Poly.Layout.Physical.Backer X r)
+          (Finset.filter (Poly.Layout.Physical.Leaves d C w r) Finset.univ)).card) :
+  Poly.Layout.Physical.InternalPool d X w r
+'Poly.Layout.Physical.protected_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.blocked_root_orbit {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {r : C.Piece} (hm : Poly.Layout.Physical.Normal X r)
+  (ha : Poly.Layout.Mandate.Remaining X r r) (hs : (Poly.Layout.Physical.activeVertices X r).card = 2)
+  (hn : ¬Poly.Layout.Physical.RingOffer X r r) (i : ↥(Gap.Contraction.fiber r)) (hi : X.Active r ↑i) :
+  5 ≤ (Gap.Adaptive.orbit (Gap.Adaptive.Member.red C r) i).card ∧ 8 ≤ (Gap.Ear.Wiring.corners C r).card
+'Poly.Layout.Physical.blocked_root_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.protected_block {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (r : C.Piece)
+  (hr : Poly.Layout.Physical.Leaves d C (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) r r)
+  (hs : Poly.Layout.Physical.ShortRings C r)
+  (hp :
+    ∀ (X : Gap.Ear.Wiring C.packing G),
+      Poly.Layout.Dispatch.Written d C X (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) →
+        Poly.Layout.Physical.Normal X r →
+          (Poly.Layout.Physical.activeVertices X r).card = 2 ∧
+            (∀ (k : C.Piece),
+                k ≠ r →
+                  Poly.Layout.Physical.Leaves d C (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) r k →
+                    Poly.Layout.Physical.InternalDue X r k ∨ Poly.Layout.Physical.TripleDebt X r k) ∧
+              (Finset.filter (Poly.Layout.Physical.TripleDebt X r)
+                    (Finset.filter
+                      (Poly.Layout.Physical.Leaves d C (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r)) r)
+                      Finset.univ)).card ≤
+                1) :
+  Poly.Transfers.InBudget C d
+'Poly.Layout.Physical.protected_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.blocked_shortfall {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hf : ¬Poly.Transfers.InBudget C d) (r : C.Piece) :
+  have w := Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C r);
+  ∃ X,
+    Poly.Layout.Dispatch.Written d C X w ∧
+      Poly.Layout.Physical.Normal X r ∧
+        ((∃ k,
+            Poly.Layout.Physical.Leaves d C w r k ∧
+              ¬Poly.Layout.Physical.InternalDue X r k ∧ ¬Poly.Layout.Physical.TripleDebt X r k) ∨
+          (Finset.filter (Poly.Layout.Physical.Backer X r)
+                (Finset.filter (Poly.Layout.Physical.Leaves d C w r) Finset.univ)).card <
+            (Finset.filter (Poly.Layout.Physical.TripleDebt X r)
+                (Finset.filter (Poly.Layout.Physical.Leaves d C w r) Finset.univ)).card)
+'Poly.Layout.Physical.blocked_shortfall' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.two_rows {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {z : ℝ} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k)
+  (hs : Poly.Layout.Mandate.TwoSite X k z)
+  (hc :
+    Gap.Ear.Wiring.base k - 4 + Poly.Layout.Mandate.exitFee X k ≤ z ∨
+      Odd (Gap.Contraction.fiber k).card ∧ Gap.Ear.Wiring.base k - 5 + Poly.Layout.Mandate.exitFee X k ≤ z ∨
+        (∃ a b,
+            Poly.Layout.Physical.IsolatedSites X k a b ∧
+              ((Gap.Contraction.inside k).Adj a b ∨
+                Even (Gap.Contraction.fiber k).card ∧ Poly.PairRun.Misses (Gap.Contraction.inside k) a b)) ∧
+          Gap.Ear.Wiring.base k - 6 + Poly.Layout.Mandate.exitFee X k ≤ z) :
+  Poly.Layout.Physical.InnerEarns d X w v l k z
+'Poly.Layout.Physical.two_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.two_credit {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {a b : ↥(Gap.Contraction.fiber k)}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hk : k ≠ r) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k)
+  (hs : Poly.Layout.Physical.IsolatedSites X k a b) {m : ℕ} (hc : Poly.PairRun.Credit k a b m) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k - ↑m + Poly.Layout.Mandate.exitFee X k)
+'Poly.Layout.Physical.two_credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.odd_income_one {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k) (W : Gap.Ear.Wheel G k)
+  (ht : Gap.Ear.Three W.rim) (ho : (X.outs k).card = 1) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k - 1)
+'Poly.Layout.Physical.odd_income_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.odd_income_two {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k) (W : Gap.Ear.Wheel G k)
+  (ht : Gap.Ear.Three W.rim) (ho : (X.outs k).card = 2) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k + 1)
+'Poly.Layout.Physical.odd_income_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.center_rows {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hk : k ≠ r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ht : Poly.Layout.Physical.Leaves d C w r k)
+  (ord : C.Ordinary k) (e f : ↥X.labels) (heq : X.outs k = {Sum.inr e, Sum.inr f}) (hp : X.PairAt C.coordinates k e f)
+  (hn : ¬Poly.Layout.Physical.CenterObstacle X k) : Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k)
+'Poly.Layout.Physical.center_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.two_colored {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} {a b : ↥(Gap.Contraction.fiber k)}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hk : k ≠ r) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (ord : C.Ordinary k)
+  (hp : Poly.Layout.Physical.IsolatedSites X k a b) (he : Even (Gap.Contraction.fiber k).card)
+  {S : Finset ↥(Gap.Contraction.fiber k)} (hs : Poly.PairRun.Coloring (Gap.Contraction.inside k) S) (ha : a ∉ S)
+  (hb : b ∈ S ↔ Even ((Gap.Contraction.fiber k).card / 2)) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k - 6 + Poly.Layout.Mandate.exitFee X k)
+'Poly.Layout.Physical.two_colored' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_hit {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (hk : k ≠ r) (ho : C.Ordinary k) (L : X.Pivot k)
+  (hh : ∀ (i : Poly.Kernel.Idx l), ∃ e ∈ X.outs k, (Poly.Layout.Physical.encoding h hw).row l i e = true) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k)
+'Poly.Layout.Physical.pivot_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_cut {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (hk : k ≠ r) (ho : C.Ordinary k) (L : X.Pivot k)
+  (ht : Poly.Layout.Physical.ThreeExitCut X k) : Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k)
+'Poly.Layout.Physical.pivot_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_single {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (hk : k ≠ r) (ho : C.Ordinary k) (L : X.Pivot k)
+  (hn : (Poly.Layout.Physical.Entering X k).card ≤ 1) :
+  Poly.Layout.Physical.InnerEarns d X w v l k (Gap.Ear.Wiring.base k)
+'Poly.Layout.Physical.pivot_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.pivot_simultaneous {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {r : C.Piece} (hf : ¬Poly.Transfers.InBudget C d) (hu : Poly.Layout.Physical.Unpaid d C r) :
+  Poly.Layout.Physical.PivotSimultaneous d C r
+'Poly.Layout.Physical.pivot_simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.arm_free {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {r k : C.Piece} {Q : Fin n → Finset X.Wire} {U : List ℕ} (hk : k ≠ r) (hc : C.circlePart k)
+  (ho : (X.outs k).card = 1) (hd : X.Down k) (hu : Poly.Layout.name d C k ∈ U) :
+  Poly.Outer.Direct.Mode d U X k ∅ (Poly.Layout.Physical.limit r k) Q
+'Poly.Layout.Physical.arm_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.armScript_time :
+  Turing.MultiTapeTM.ComputableInPolyTime (fun a => Poly.Layout.Physical.armScript a.1 a.2) Poly.Layout.Physical.EWJob
+    Poly.Outer.Direct.encScript
+'Poly.Layout.Physical.armScript_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.arm_reassigned {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece} {P : Fin n → Finset X.Wire}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hq :
+    Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+      (Poly.Layout.Physical.recipe (Poly.Layout.Dispatch.job d C r) w).1.2 P)
+  (hb : Gap.Missing.Bundle P X.a X.b) :
+  ∃ Q,
+    Poly.Outer.Requests (Poly.Layout.Physical.encoding h hw)
+        (Poly.Layout.Physical.armScript (Poly.Layout.Dispatch.job d C r) w).1.2 Q ∧
+      Gap.Missing.Bundle Q X.a X.b ∧
+        (∀ (k : C.Piece),
+            Poly.Layout.Physical.Leaves d C w r k ∨
+                Poly.Layout.name d C k ∈ Poly.Layout.Physical.arms (Poly.Layout.Dispatch.job d C r) w →
+              ∀ v ∈ Gap.Contraction.fiber k, Q v = X.requestAt k v) ∧
+          ∀ (k : C.Piece),
+            ¬(Poly.Layout.Physical.Leaves d C w r k ∨
+                  Poly.Layout.name d C k ∈ Poly.Layout.Physical.arms (Poly.Layout.Dispatch.job d C r) w) →
+              ∀ v ∈ Gap.Contraction.fiber k, Q v = P v
+'Poly.Layout.Physical.arm_reassigned' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.armTrials_time :
+  Turing.MultiTapeTM.ComputableInPolyTime Poly.Layout.Physical.armTrials Poly.Layout.EI Poly.Repair.encMasks
+'Poly.Layout.Physical.armTrials_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.arm_iff {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hd : 0 < (Poly.Outer.joint (Poly.Layout.Physical.armScript (Poly.Layout.Dispatch.job d C r) w).1).den) :
+  Poly.Layout.name d C k ∈ Poly.Layout.Physical.armInward (Poly.Layout.Dispatch.job d C r) w ↑v ↔
+    Poly.Layout.Physical.Leaves d C w r k ∨
+      k ≠ r ∧
+        Poly.Layout.Physical.InnerEarns d X w v
+          (Poly.Outer.joint (Poly.Layout.Physical.armScript (Poly.Layout.Dispatch.job d C r) w).1) k
+          (Gap.Ear.Wiring.base k - 1)
+'Poly.Layout.Physical.arm_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.pool {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {X : Gap.Ear.Wiring C.packing G}
+  {r : C.Piece} (hb : Poly.Layout.EarPay.Balanced X {r}ᶜ) :
+  ∑ k, Poly.Layout.Physical.ArmPay.invoice X r k ≤ 4 * (↑n - 1) + 2 * ↑C.defect
+'Poly.Layout.Physical.ArmPay.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.need_discount {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {r k : C.Piece} (hb : Poly.Layout.EarPay.Balanced X {r}ᶜ)
+  (he : Poly.Layout.Physical.ArmPay.invoice X r k < Poly.Layout.Physical.limit r k) :
+  k ≠ r ∧ C.Ordinary k ∧ (X.outs k).card = 1 ∧ ∃ W, Gap.Ear.Three W.rim
+'Poly.Layout.Physical.ArmPay.need_discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.direct {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P Q : Fin n → Finset X.Wire} (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w)
+  (hm : Poly.Layout.Physical.Normal X r) (hb : Poly.Layout.EarPay.Balanced X {r}ᶜ)
+  (hp : Poly.Layout.Physical.rootOf d X w r v k P)
+  (hz :
+    Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) Q
+      (Poly.Outer.joint (Poly.Layout.Physical.armScript (Poly.Layout.Dispatch.job d C r) w).1))
+  (hi :
+    Poly.Layout.Physical.Leaves d C w r k ∨
+        Poly.Layout.name d C k ∈ Poly.Layout.Physical.arms (Poly.Layout.Dispatch.job d C r) w →
+      ∀ i ∈ Gap.Contraction.fiber k, Q i = X.requestAt k i)
+  (hd :
+    ¬(Poly.Layout.Physical.Leaves d C w r k ∨
+          Poly.Layout.name d C k ∈ Poly.Layout.Physical.arms (Poly.Layout.Dispatch.job d C r) w) →
+      ∀ i ∈ Gap.Contraction.fiber k, Q i = P i)
+  (ht : Poly.Layout.name d C k ∉ Poly.Layout.Physical.armInward (Poly.Layout.Dispatch.job d C r) w ↑v) :
+  ∃ R ⊆ {v},
+    Poly.Outer.Direct.Mode d
+      (Poly.Layout.Physical.switches (Poly.Layout.Dispatch.job d C r) w ++
+        Poly.Layout.Physical.arms (Poly.Layout.Dispatch.job d C r) w)
+      X k R (Poly.Layout.Physical.ArmPay.invoice X r k) Q
+'Poly.Layout.Physical.ArmPay.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.trials_bound {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n))
+  (hs : Poly.Layout.Physical.ArmPay.Paid C d) :
+  Poly.Repair.Bounds C (Poly.Layout.Physical.armTrials (GraphicTSP.graphInput G, d))
+'Poly.Layout.Physical.ArmPay.trials_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.classified {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {r k : C.Piece} {v : Fin n}
+  {P : Fin n → Finset X.Wire} {l : Poly.Coupling.Law (List Bool)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r) (hv : C.owner v = r)
+  (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (hi : ∀ y ∈ Gap.Contraction.fiber k, P y = X.requestAt k y) (hl : Poly.Layout.Physical.Leaves d C w r k)
+  (ha : Poly.Layout.Mandate.Remaining X r k) (hb : Poly.Layout.EarPay.Balanced X {r}ᶜ)
+  (hn : ¬Poly.Layout.Physical.InnerEarns d X w v l k (Poly.Layout.Physical.ArmPay.invoice X r k)) :
+  Poly.Layout.Physical.ArmPay.Obstacle X r k
+'Poly.Layout.Physical.ArmPay.classified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.failure {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (hf : ¬Poly.Layout.Physical.ArmPay.Paid C d) (r : C.Piece) : Poly.Layout.Physical.ArmPay.FailsAt d C r
+'Poly.Layout.Physical.ArmPay.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.difficult {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G}
+  {X : Gap.Ear.Wiring C.packing G} {r k : C.Piece} (hh : Poly.Layout.Physical.ArmPay.Obstacle X r k)
+  (hm : Poly.Layout.Physical.Normal X r) : Poly.Layout.Physical.ArmPay.Difficult X r k
+'Poly.Layout.Physical.ArmPay.difficult' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Physical.ArmPay.safe {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  {r : C.Piece} (hs : Poly.Layout.Physical.ArmPay.SafeRoot d C r) : Poly.Layout.Physical.ArmPay.Paid C d
+'Poly.Layout.Physical.ArmPay.safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Combined.ring_failure {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (hf : ⌊4 * (Gap.LP G - 1) / 3⌋ < ↑(Poly.Combined.run k (GraphicTSP.graphInput G)).length) :
+  2 * Gap.LP G + 1 < 3 * ↑n ∧
+    ∃ b ∈ GraphicTSP.blocks (GraphicTSP.ofSimpleGraph G, 0),
+      ∃ (L : Poly.Block.Chart G b), k < b.2.2.length ∧ Poly.Combined.RingBlock k L.labelled
+'Poly.Combined.ring_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.CycleRun.trio_invoice {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {v : Fin n} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} {a b c : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (he : v ∉ Gap.Contraction.fiber k → X.Outlet k) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (ord : C.Ordinary k) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) (s : Poly.Kernel.Idx l → Fin 3)
+  (ht : ∀ (j : Fin 3), (∑ i, if s i = j then Poly.Kernel.weight l i else 0) = 1 / 3)
+  (hp :
+    ∀ (i : Poly.Kernel.Idx l),
+      ∀ y ∈ Gap.Contraction.fiber k,
+        Even
+          (Poly.Weave.threeNeed
+              (Poly.Weave.install (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k) (↑↑a, ↑↑b, ↑↑c)) (s i) ↑y +
+            Poly.Weave.exitsAt (Poly.Weave.Hybrid.rowAt G d w v l i).2.2 ↑y)) :
+  Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level (Poly.Weave.Hybrid.rowAt G d w v l) (Poly.Kernel.weight l)
+    (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k))
+    (4 * ↑(Gap.Contraction.fiber k).card - 6 + Poly.Weave.Hybrid.toll X P v k)
+'Poly.CycleRun.trio_invoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.CycleRun.trio_invoice_only {n : ℕ} {G : SimpleGraph (Fin n)} {d : Poly.Trim.Record} {C : Gap.Cover G} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing G} {w : Poly.Layout.Dispatch.Solution} {v : Fin n} {P : Fin n → Finset X.Wire}
+  {l : Poly.Coupling.Law (List Bool)} {a b c : ↥(Gap.Contraction.fiber k)} (h : Poly.Trim.Recorded d C)
+  (hw : Poly.Layout.Dispatch.Written d C X w) (ho : Poly.Layout.Physical.Downward X)
+  (he : v ∉ Gap.Contraction.fiber k → X.Outlet k) (hz : Poly.Outer.Bundled (Poly.Layout.Physical.encoding h hw) P l)
+  (ord : C.Ordinary k) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) (s : Poly.Kernel.Idx l → Fin 3)
+  (ht : ∀ (j : Fin 3), (∑ i, if s i = j then Poly.Kernel.weight l i else 0) = 1 / 3)
+  (hp :
+    ∀ (i : Poly.Kernel.Idx l),
+      ∀ y ∈ Gap.Contraction.fiber k,
+        Even
+          (Poly.Weave.threeNeed
+              (Poly.Weave.install (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k) (↑↑a, ↑↑b, ↑↑c)) (s i) ↑y +
+            Poly.Weave.exitsAt (Poly.Weave.Hybrid.rowAt G d w v l i).2.2 ↑y))
+  (hx : X.OnlyOut k) (h₃ : (X.outs k).card = 3) :
+  Poly.Weave.Earns G (Gap.Contraction.fiber k) v X.level (Poly.Weave.Hybrid.rowAt G d w v l) (Poly.Kernel.weight l)
+    (Poly.Weave.station (GraphicTSP.graphInput G, d) w (Poly.Layout.name d C k)) (Gap.Ear.Wiring.base k)
+'Poly.CycleRun.trio_invoice_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.EarPay.ordered_balanced {n : ℕ} {M : SimpleGraph (Fin n)} {C : Gap.Cover M} {X : Gap.Ear.Wiring C.packing M}
+  {T : Finset C.Piece} {B : Finset (Gap.Contraction.Edge C.packing M)}
+  {old : Gap.Ear.Requests C.Piece (Gap.Contraction.Edge C.packing M)} (o : C.Piece)
+  (ht :
+    Gap.Ear.Sprout.Ordered (Gap.Ear.Wiring.canExtend C) (Gap.Contraction.prescribed C.packing)
+      (Gap.Ear.Wiring.rooted C o) C.mixed X.labels X.rank T old B)
+  (hc : X.Control T B) (hp : Gap.Ear.Prior C.exterior T X.labels) (hy : ∃ y, y ∉ T)
+  (h₀ : ∀ k ∈ T, Gap.Ear.Layer.Detail C.rail o X.labels X.rank k)
+  (hl :
+    ∀ (i j : Gap.Contraction.Member C.packing),
+      (Gap.Contraction.prescribed C.packing).Adj i j → Gap.Ear.Layer.Recorded C.rail C.mixed X.labels X.rank i j) :
+  Poly.Layout.EarPay.Balanced X T
+'Poly.Layout.EarPay.ordered_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Dispatch.layout_arm_allocation {n : ℕ} {G : SimpleGraph (Fin n)} {C : Gap.Cover G} {d : Poly.Trim.Record}
+  (h : Poly.Trim.Recorded d C) (hg : Gap.TwoConnected G) (hn : 3 ≤ Fintype.card (Fin n)) (o : C.Piece) :
+  Poly.Layout.Dispatch.ArmAllocation d C o (Poly.Layout.Dispatch.layout (Poly.Layout.Dispatch.job d C o))
+'Poly.Layout.Dispatch.layout_arm_allocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Layout.Mandate.branch_pivot {n : ℕ} {M : SimpleGraph (Fin n)} {C : Gap.Cover M} {k : C.Piece}
+  {X : Gap.Ear.Wiring C.packing M} {d : Poly.Trim.Record} {w : Poly.Layout.Dispatch.Solution} {r : C.Piece}
+  (h : Poly.Trim.Recorded d C) (hw : Poly.Layout.Dispatch.Written d C X w) (hm : Poly.Layout.Physical.Normal X r)
+  (hne : k ≠ r) (hl : Poly.Layout.Physical.Leaves d C w r k) (hk : C.Ordinary k) (ht : X.Admissible k) :
+  Nonempty (X.Pivot k)
+'Poly.Layout.Mandate.branch_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Transfers.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Transfers.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.Transfers.WorksOn k G →
+                ↑(Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.Transfers.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.subcubic {n : ℕ} {G : SimpleGraph (Fin n)} (k : ℕ) [DecidableRel G.Adj] (hn : 4 ≤ n) (hc : G.Connected)
+  (hd : G.maxDegree ≤ 3) :
+  GraphicTSP.IsTourOutput G (Poly.Transfers.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Transfers.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.from_local_prices {k : ℕ} (h : Poly.Transfers.Remaining k) : Poly.Solves (Poly.Transfers.run k)
+'Poly.Transfers.from_local_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.necessary {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (hf : ⌊4 * (Gap.LP G - 1) / 3⌋ < ↑(Poly.Transfers.run k (GraphicTSP.graphInput G)).length) :
+  Poly.Transfers.Exception k G
+'Poly.Transfers.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.certified (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.Transfers.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.Transfers.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (↑(Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋ ∨
+                Poly.Transfers.Exception k G)
+'Poly.Transfers.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.family {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (h :
+    ∀ b ∈ GraphicTSP.blocks (GraphicTSP.ofSimpleGraph G, 0),
+      ∀ (L : Poly.Block.Chart G b),
+        k < b.2.2.length →
+          4 ≤ b.2.1.length →
+            ¬Poly.Residual.Covered k L.labelled →
+              Poly.PackingMasks.test (GraphicTSP.graphInput L.labelled) = false →
+                ∀ (C : Gap.Cover L.labelled),
+                  have d := Poly.Trim.coverData (GraphicTSP.graphInput L.labelled);
+                  Poly.Trim.Recorded d C →
+                    ¬Poly.Layout.Physical.RingObstruction C ∨ ∃ r, Poly.Layout.Physical.ClearRoot d C r) :
+  GraphicTSP.IsTourOutput G (Poly.Transfers.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.Transfers.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.Transfers.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.Transfers.from_exclusion {k : ℕ} (h : ∀ {n : ℕ} (G : SimpleGraph (Fin n)), ¬Poly.Transfers.Obstructed k G) :
+  Poly.Solves (Poly.Transfers.run k)
+'Poly.Transfers.from_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.algorithm (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.ArmSolver.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.ArmSolver.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (Poly.ArmSolver.WorksOn k G →
+                ↑(Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋)
+'Poly.ArmSolver.algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.subcubic {n : ℕ} {G : SimpleGraph (Fin n)} (k : ℕ) [DecidableRel G.Adj] (hn : 4 ≤ n) (hc : G.Connected)
+  (hd : G.maxDegree ≤ 3) :
+  GraphicTSP.IsTourOutput G (Poly.ArmSolver.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.ArmSolver.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.from_local_prices {k : ℕ} (h : Poly.ArmSolver.Remaining k) : Poly.Solves (Poly.ArmSolver.run k)
+'Poly.ArmSolver.from_local_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.necessary {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (hf : ⌊4 * (Gap.LP G - 1) / 3⌋ < ↑(Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length) :
+  Poly.ArmSolver.Exception k G
+'Poly.ArmSolver.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.certified (k : ℕ) :
+  GraphicTSP.RunsInPolyTime GraphicTSP.encGraphInput GraphicTSP.encVertexList (Poly.ArmSolver.run k) ∧
+    ∀ {n : ℕ} (G : SimpleGraph (Fin n)),
+      4 ≤ n →
+        G.Connected →
+          GraphicTSP.IsTourOutput G (Poly.ArmSolver.run k (GraphicTSP.graphInput G)) ∧
+            (Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ 2 * (n - 1) ∧
+              (↑(Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋ ∨
+                Poly.ArmSolver.Exception k G)
+'Poly.ArmSolver.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.family {n k : ℕ} {G : SimpleGraph (Fin n)} (hn : 4 ≤ n) (hc : G.Connected)
+  (h :
+    ∀ b ∈ GraphicTSP.blocks (GraphicTSP.ofSimpleGraph G, 0),
+      ∀ (L : Poly.Block.Chart G b),
+        k < b.2.2.length →
+          4 ≤ b.2.1.length →
+            ¬Poly.Residual.Covered k L.labelled →
+              Poly.PackingMasks.test (GraphicTSP.graphInput L.labelled) = false →
+                ∀ (C : Gap.Cover L.labelled),
+                  have d := Poly.Trim.coverData (GraphicTSP.graphInput L.labelled);
+                  Poly.Trim.Recorded d C →
+                    ¬Poly.Layout.Physical.RingObstruction C ∨
+                      (∃ r, Poly.Layout.Physical.ClearRoot d C r) ∨ ∃ r, Poly.Layout.Physical.ArmPay.SafeRoot d C r) :
+  GraphicTSP.IsTourOutput G (Poly.ArmSolver.run k (GraphicTSP.graphInput G)) ∧
+    ↑(Poly.ArmSolver.run k (GraphicTSP.graphInput G)).length ≤ ⌊4 * (Gap.LP G - 1) / 3⌋
+'Poly.ArmSolver.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+Poly.ArmSolver.from_exclusion {k : ℕ} (h : ∀ {n : ℕ} (G : SimpleGraph (Fin n)), ¬Poly.ArmSolver.Obstructed k G) :
+  Poly.Solves (Poly.ArmSolver.run k)
+'Poly.ArmSolver.from_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]

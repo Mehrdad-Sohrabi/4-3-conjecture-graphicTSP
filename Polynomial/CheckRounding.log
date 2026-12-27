@@ -1,0 +1,1 @@
+'graphic_rounding_from_graph' depends on axioms: [propext, Classical.choice, Quot.sound]

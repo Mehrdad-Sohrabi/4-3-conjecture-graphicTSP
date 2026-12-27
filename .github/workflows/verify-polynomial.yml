@@ -1,0 +1,93 @@
+name: Verify graphic TSP polynomial-time algorithm
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  algorithm:
+    name: Clean algorithm build, axiom audit and kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      LEAN_NUM_THREADS: "2"
+    defaults:
+      run:
+        shell: bash
+        working-directory: Polynomial
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the release checksums and shared integrality sources
+        run: |
+          set -euo pipefail
+          sha256sum --strict --quiet --check SHA256SUMS
+          echo "Verified $(wc -l < SHA256SUMS) files."
+          cmp Gap.lean ../Lean/Gap.lean
+          diff -qr Gap ../Lean/Gap
+          test -z "$(git ls-files '*.olean')"
+          cat lean-toolchain
+      - name: Make room for Mathlib on the disposable hosted runner
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+        run: |
+          sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h .
+      - name: Install pinned Lean and fetch the Mathlib cache
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        env:
+          MATHLIB_CACHE_DIR: ${{ runner.temp }}/mathlib-downloads
+        with:
+          lake-package-directory: Polynomial
+          auto-config: "false"
+          build: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "false"
+      - name: Check pinned dependencies
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/mathlib-downloads"
+          if [ -d "$cache" ]; then
+            find "$cache" -type f -name '*.ltar' -delete
+          fi
+          lake env lean --version
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          packages = pathlib.Path(".lake/packages")
+          for dep in json.loads(pathlib.Path("lake-manifest.json").read_text())["packages"]:
+              name = dep["name"]
+              folder = packages / name
+              if not folder.is_dir():
+                  folder = packages / name.strip("«»")
+              rev = subprocess.check_output(["git", "-C", str(folder), "rev-parse", "HEAD"], text=True).strip()
+              print(name, rev)
+              if rev != dep["rev"]:
+                  raise SystemExit(f"Wrong revision for {name}")
+          PY
+          git diff --exit-code -- .
+          df -h .
+      - name: Build Poly, Gap and all graph foundations from source
+        run: lake build +Poly:olean +Gap:olean +GraphicTSP.Found.All:olean
+      - name: Check rounding, uniformity and axiom dependencies
+        run: |
+          set -euo pipefail
+          lake env lean CheckRounding.lean
+          lake env lean AuditPolynomial.lean > "$RUNNER_TEMP/algorithm-audit.log"
+          grep -F 'Poly.Uniform.' "$RUNNER_TEMP/algorithm-audit.log"
+          lake env lean AuditAll.lean | tee "$RUNNER_TEMP/algorithm-all.log"
+          cat "$RUNNER_TEMP/algorithm-all.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Replay the algorithm and integrality theorems
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          lake env lean --run Replay.lean | tee "$RUNNER_TEMP/algorithm-replay.log"
+          for thm in Poly.Uniform.solves Poly.Uniform.polynomial Poly.Uniform.sharp Poly.Uniform.ratio Poly.Uniform.approximation Poly.Uniform.uniform Gap.graphic_tsp_integrality_ratio; do
+            grep -qxF "Kernel replay passed for $thm" "$RUNNER_TEMP/algorithm-replay.log"
+          done
+          head -n 10 "$RUNNER_TEMP/algorithm-replay.log" >> "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code -- .

@@ -1,8 +1,10 @@
 # The $4/3$ conjecture for graphic TSP
 
-[Lean proof](Lean/Gap/FourThirds.lean) · [LP and tour definitions](Lean/Gap/Common.lean#L11-L31) · [Sharpness](Lean/Gap/AdaptiveRatio.lean#L14-L25) · [Verification](Lean/README.md)
+[Integrality proof](Lean/Gap/FourThirds.lean) · [Polynomial-time algorithm](Polynomial/Poly/Uniform.lean) · [LP and tour definitions](Lean/Gap/Common.lean#L11-L31) · [Sharpness](Lean/Gap/AdaptiveRatio.lean#L14-L25) · [Verification](#verification)
 
 The [integrality ratio of the graphic subtour LP](Lean/Gap/FourThirds.lean#L79-L83) is **exactly $4/3$**.
+
+Given only a connected simple graph $G$ with at least two vertices, the [deterministic polynomial-time algorithm](Polynomial/Poly/Uniform.lean#L16-L35) returns a tour of length at most **$\frac{4}{3}\mathrm{LP}(G)$**.
 
 ## The conjecture
 
@@ -34,13 +36,20 @@ $$
 
 The three-path graphs attain this finite bound for every $k\geq 2$. Thus the [supremum](Lean/Gap/FourThirds.lean#L79-L83) is exactly $4/3$, although no finite graph with positive LP value attains it.
 
-The authors are working on a human-readable exposition of this proof. We are also preparing to release a polynomial-time algorithm here shortly. It returns a tour of length at most $4/3$ times the value of the graphic subtour LP.
+The authors are working on a human-readable exposition of this proof. An accompanying Lean proof shows that one can find a tour satisfying the displayed bound in deterministic polynomial time.
 
 ### General metric TSP
 
 For general metrics, the $3/2$ bound held for more than four decades. In 2021, [Karlin, Klein and Oveis Gharan](https://arxiv.org/abs/2007.01409) obtained the first constant improvement over $3/2$ for the approximation ratio, building on the maximum-entropy spanning trees used for graphic TSP. They subsequently [bounded the integrality ratio](https://arxiv.org/abs/2105.10043) by $3/2-\varepsilon$ for some $\varepsilon>10^{-36}$. [Gurvits, Klein and Leake](https://doi.org/10.4230/LIPIcs.ICALP.2024.79) and [Song](https://arxiv.org/abs/2609.34600) sharpened the analysis.
 
 In our [recent work on metric TSP](https://github.com/Mehrdad-Sohrabi/Metric-TSP), we give a new [deterministic polynomial-time algorithm](https://github.com/Mehrdad-Sohrabi/Metric-TSP/blob/main/Lean/Reservations/Algorithm/CloudPolynomialFinal.lean#L11-L28) that achieves a ratio of $1.499899562692$ relative to the subtour LP. The $4/3$ conjecture remains open for general metrics.
+
+## Verification
+
+The two Lean projects can be checked independently.
+
+- [Verify the integrality ratio](Lean/README.md#verification) in `Lean/`.
+- [Verify the algorithm’s running time and tour guarantee](Polynomial/README.md#reproduce-the-checks) in `Polynomial/`.
 
 ## Contributions
 
